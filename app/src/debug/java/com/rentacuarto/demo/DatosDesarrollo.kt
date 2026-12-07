@@ -10,7 +10,8 @@ import java.time.LocalDate
 object DatosDesarrollo {
     suspend fun cargar(db: RentaCuartoDatabase) {
         db.withTransaction {
-            if (db.propiedadDao().listar().first().isNotEmpty()) return@withTransaction
+            if (db.propiedadDao().listar().first().isNotEmpty() ||
+                db.propiedadDao().listarArchivadas().first().isNotEmpty()) return@withTransaction
             val p1=db.propiedadDao().insertar(PropiedadEntity(
                 nombre="Casa San Miguel (DEMO)",direccion="Av. Ejemplo 120, Lima",
                 tipo="CASA",notas="Solo demostración")).toInt()

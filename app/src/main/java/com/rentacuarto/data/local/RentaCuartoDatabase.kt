@@ -20,7 +20,7 @@ import com.rentacuarto.data.local.entity.*
         InquilinoEntity::class, ContratoEntity::class, RentaEntity::class,
         CargoServicioEntity::class, AbonoEntity::class, AplicacionAbonoEntity::class,
         GarantiaEntity::class, GastoEntity::class],
-    version = 2, exportSchema = false
+    version = 3, exportSchema = false
 )
 abstract class RentaCuartoDatabase : RoomDatabase() {
     abstract fun propiedadDao(): PropiedadDao
@@ -63,11 +63,18 @@ abstract class RentaCuartoDatabase : RoomDatabase() {
             }
         }
 
+        /** v3: permite archivar inmuebles sin borrar habitaciones, contratos ni gastos. */
+        val MIGRACION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `propiedades` ADD COLUMN `activa` INTEGER NOT NULL DEFAULT 1")
+            }
+        }
+
         fun obtener(contexto: Context): RentaCuartoDatabase =
             instancia ?: synchronized(this) {
                 instancia ?: Room.databaseBuilder(contexto.applicationContext,
                     RentaCuartoDatabase::class.java, "rentacuarto.db")
-                    .addMigrations(MIGRACION_1_2)
+                    .addMigrations(MIGRACION_1_2, MIGRACION_2_3)
                     .build().also { instancia = it }
             }
     }

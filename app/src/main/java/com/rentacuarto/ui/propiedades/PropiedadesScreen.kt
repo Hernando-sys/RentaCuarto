@@ -32,12 +32,15 @@ fun PropiedadesScreen(
     habitacionesViewModel: HabitacionesViewModel
 ) {
     val propiedades by viewModel.propiedades.collectAsState()
+    val archivadas by viewModel.archivadas.collectAsState()
+    var mostrarArchivadas by rememberSaveable { mutableStateOf(false) }
     val habitaciones by habitacionesViewModel.habitaciones.collectAsState()
     val ocupadas by habitacionesViewModel.idsOcupadas.collectAsState()
     var busqueda by rememberSaveable { mutableStateOf("") }
     var mensaje by remember { mutableStateOf("") }
     var paraEliminar by remember { mutableStateOf<PropiedadEntity?>(null) }
-    val filtradas = propiedades.filter { it.nombre.contains(busqueda, ignoreCase = true) }
+    val filtradas = (if (mostrarArchivadas) archivadas else propiedades)
+        .filter { it.nombre.contains(busqueda, ignoreCase = true) }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 17.dp, vertical = 17.dp),
             verticalArrangement = Arrangement.spacedBy(13.dp)) {
@@ -51,6 +54,12 @@ fun PropiedadesScreen(
                     focusedContainerColor = BlancoRenta, unfocusedContainerColor = BlancoRenta,
                     focusedBorderColor = VerdeRenta, unfocusedBorderColor = BordeRenta),
                 modifier = Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !mostrarArchivadas, onClick = { mostrarArchivadas = false },
+                    label = { Text("Activas") })
+                FilterChip(selected = mostrarArchivadas, onClick = { mostrarArchivadas = true },
+                    label = { Text("Archivadas") })
+            }
             if (mensaje.isNotBlank()) MensajeInformativo(mensaje)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
@@ -82,8 +91,13 @@ fun PropiedadesScreen(
                             IconButton(onClick = { onEditar(propiedad.id) }) {
                                 Icon(Icons.Default.Edit, contentDescription = "Editar propiedad", tint = VerdeOscuro)
                             }
-                            IconButton(onClick = { paraEliminar = propiedad }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Eliminar propiedad", tint = GrisTexto)
+                            IconButton(onClick = {
+                                if (mostrarArchivadas) viewModel.reactivar(propiedad) {
+                                    mensaje = it ?: "Propiedad reactivada."
+                                } else paraEliminar = propiedad
+                            }) {
+                                Icon(Icons.Default.Delete, contentDescription =
+                                    if (mostrarArchivadas) "Reactivar propiedad" else "Archivar propiedad", tint = GrisTexto)
                             }
                         }
                         HorizontalDivider(color = BordeRenta)
@@ -103,12 +117,12 @@ fun PropiedadesScreen(
     }
     paraEliminar?.let { propiedad ->
         AlertDialog(onDismissRequest = { paraEliminar = null },
-            title = { Text("Eliminar propiedad") },
-            text = { Text("¿Eliminar ${propiedad.nombre}? Solo se permite si no tiene habitaciones ni gastos.") },
+            title = { Text("Archivar propiedad") },
+            text = { Text("¿Archivar ${propiedad.nombre}? Se conservarán las habitaciones, contratos y gastos históricos.") },
             confirmButton = { TextButton(onClick = {
-                viewModel.eliminar(propiedad) { mensaje = it ?: "Propiedad eliminada." }
+                viewModel.archivar(propiedad) { mensaje = it ?: "Propiedad archivada." }
                 paraEliminar = null
-            }) { Text("Eliminar") } },
+            }) { Text("Archivar") } },
             dismissButton = { TextButton(onClick = { paraEliminar = null }) { Text("Cancelar") } })
     }
 }

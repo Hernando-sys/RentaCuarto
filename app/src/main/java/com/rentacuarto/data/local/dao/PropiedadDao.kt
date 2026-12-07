@@ -1,7 +1,6 @@
 package com.rentacuarto.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
@@ -17,11 +16,11 @@ interface PropiedadDao {
     @Update
     suspend fun actualizar(propiedad: PropiedadEntity)
 
-    @Delete
-    suspend fun eliminar(propiedad: PropiedadEntity)
-
-    @Query("SELECT * FROM propiedades ORDER BY nombre")
+    @Query("SELECT * FROM propiedades WHERE activa=1 ORDER BY nombre")
     fun listar(): Flow<List<PropiedadEntity>>
+
+    @Query("SELECT * FROM propiedades WHERE activa=0 ORDER BY nombre")
+    fun listarArchivadas(): Flow<List<PropiedadEntity>>
 
     @Query("SELECT * FROM propiedades WHERE id = :id")
     fun listarPorId(id: Int): Flow<List<PropiedadEntity>>

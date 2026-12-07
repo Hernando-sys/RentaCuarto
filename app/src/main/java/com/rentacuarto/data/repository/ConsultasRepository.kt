@@ -9,7 +9,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /**
- * Consultas derivadas para futuras pantallas de panel e informes.
+ * Consultas derivadas consumidas por ConsultasViewModel e InformesScreen.
  * No guarda filas ficticias de saldo / ocupación / estado de cuenta.
  */
 class ConsultasRepository(private val bd: RentaCuartoDatabase) {
@@ -18,6 +18,25 @@ class ConsultasRepository(private val bd: RentaCuartoDatabase) {
     data class MovimientoCuenta(val fecha:String,val concepto:String,
         val importeCent:Long,val saldoAcumuladoCent:Long,val referenciaId:Int)
     data class DeudaVencida(val contratoId:Int,val saldoVencidoCent:Long)
+
+    data class AvisoCierre(val deudaCent: Long, val garantiaSinLiquidarCent: Long)
+
+    /** Consulta previa al cierre; informa sin eliminar ni cambiar movimientos. */
+    suspend fun avisoCierre(contratoId: Int): AvisoCierre = bd.withTransaction {
+        require(bd.contratoDao().buscarPorId(contratoId) != null) { "Contrato inexistente." }
+        val rentas = bd.rentaDao().listarAhora(contratoId)
+        val cargos = bd.cargoServicioDao().listarPorContratoAhora(contratoId)
+            .filterNot { it.anulado }
+        val exigibleRenta = rentas.fold(0L) { ac, r -> Math.addExact(ac, r.rentaBaseCent) }
+        val exigible = cargos.fold(exigibleRenta) { ac, c -> Math.addExact(ac, c.montoCent) }
+        val pagado = bd.abonoDao().vigentesPorContrato(contratoId)
+            .fold(0L) { ac, a -> Math.addExact(ac, a.montoCent) }
+        val garantia = bd.garantiaDao().buscarPorContrato(contratoId)
+        val sinLiquidar = if (garantia == null) 0L else
+            Math.subtractExact(garantia.recibidoCent,
+                Math.addExact(garantia.devueltoCent, garantia.aplicadoCent))
+        AvisoCierre(maxOf(0L, Math.subtractExact(exigible, pagado)), sinLiquidar)
+    }
 
     fun historialHabitacion(habitacionId: Int) = bd.contratoDao().historialHabitacion(habitacionId)
     fun historialInquilino(inquilinoId: Int) = bd.contratoDao().historialInquilino(inquilinoId)

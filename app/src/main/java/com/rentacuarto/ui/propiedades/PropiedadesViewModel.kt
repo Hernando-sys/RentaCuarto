@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class PropiedadesViewModel(private val repository: PropiedadesRepository) : ViewModel() {
+    val archivadas = repository.listarArchivadas()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val propiedades = repository.listarPropiedades()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -32,16 +35,25 @@ class PropiedadesViewModel(private val repository: PropiedadesRepository) : View
         }
     }
 
-    fun eliminar(propiedad: PropiedadEntity, onResultado: (String?) -> Unit) {
+    fun archivar(propiedad: PropiedadEntity, onResultado: (String?) -> Unit) {
         viewModelScope.launch {
             try {
-                repository.eliminarPropiedad(propiedad)
+                repository.archivarPropiedad(propiedad)
                 onResultado(null)
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
-                Log.e("PROPIEDADES", "Error al eliminar", error)
-                onResultado(error.message ?: "No se pudo eliminar la propiedad.")
+                Log.e("PROPIEDADES", "Error al archivar", error)
+                onResultado(error.message ?: "No se pudo archivar la propiedad.")
             }
+        }
+    }
+    fun reactivar(propiedad: PropiedadEntity, onResultado: (String?) -> Unit) {
+        viewModelScope.launch {
+            try {
+                repository.reactivarPropiedad(propiedad)
+                onResultado(null)
+            } catch (error: CancellationException) { throw error }
+            catch (error: Exception) { onResultado(error.message ?: "No se pudo reactivar la propiedad.") }
         }
     }
 }

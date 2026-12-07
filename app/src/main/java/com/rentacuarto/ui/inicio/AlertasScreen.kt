@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.rentacuarto.ui.components.*
@@ -18,22 +19,29 @@ fun AlertasScreen(contratosVM: ContratosViewModel,
     inquilinosVM: InquilinosViewModel, onContrato: (Int) -> Unit) {
     val contratos by contratosVM.contratos.collectAsState()
     val inquilinos by inquilinosVM.inquilinos.collectAsState()
+    var diasAlerta by rememberSaveable { mutableIntStateOf(30) }
     val hoy = LocalDate.now()
     val proximos = contratos.filter { contrato ->
         contrato.fechaFinReal == null && contrato.fechaInicio <= hoy.toString() &&
             contrato.fechaFinPactada?.let { fecha ->
                 runCatching { LocalDate.parse(fecha) }.getOrNull()?.let {
-                    !it.isBefore(hoy) && !it.isAfter(hoy.plusDays(30))
+                    !it.isBefore(hoy) && !it.isAfter(hoy.plusDays(diasAlerta.toLong()))
                 }
             } == true
     }.sortedBy { it.fechaFinPactada }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        EncabezadoContenido("Alertas de contratos", "Próximos a finalizar en los siguientes 30 días")
+        EncabezadoContenido("Alertas de contratos", "Próximos a finalizar en los siguientes $diasAlerta días")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(7, 15, 30, 60).forEach { dias ->
+                FilterChip(selected = diasAlerta == dias, onClick = { diasAlerta = dias },
+                    label = { Text("$dias días") })
+            }
+        }
         TextoSecundario("Contratos encontrados: ${proximos.size}")
         if (proximos.isEmpty())
             EstadoVacio("Sin contratos próximos a finalizar",
-                "La sección mostrará los contratos con una fecha pactada dentro de 30 días.")
+                "No hay contratos con una fecha pactada dentro del rango seleccionado.")
         proximos.forEach { contrato ->
             val nombre = inquilinos.find { it.id==contrato.inquilinoId }?.nombres ?: "Inquilino"
             TarjetaRenta(onClick={onContrato(contrato.id)}) {

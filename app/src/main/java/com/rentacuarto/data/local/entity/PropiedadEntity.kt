@@ -1,5 +1,6 @@
 package com.rentacuarto.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -10,5 +11,6 @@ data class PropiedadEntity(
     val nombre: String,
     val direccion: String,
     val tipo: String, // CASA o EDIFICIO
-    val notas: String = ""
+    val notas: String = "",
+    @ColumnInfo(defaultValue = "1") val activa: Boolean = true
 )

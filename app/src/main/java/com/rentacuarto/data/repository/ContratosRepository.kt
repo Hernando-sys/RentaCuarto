@@ -58,7 +58,11 @@ class ContratosRepository(private val database: RentaCuartoDatabase) {
             "Las rentas adelantadas deben ser un número entero no negativo."
         }
         database.withTransaction {
-            require(habitacionDao.buscarPorId(habitacionId) != null) { "Selecciona una habitación válida." }
+            val habitacion = habitacionDao.buscarPorId(habitacionId)
+                ?: throw IllegalArgumentException("Selecciona una habitación válida.")
+            require(database.propiedadDao().buscarPorId(habitacion.propiedadId)?.activa == true) {
+                "No puedes registrar contratos en una propiedad archivada."
+            }
             require(inquilinoDao.buscarPorId(inquilinoId) != null) { "Selecciona un inquilino válido." }
             // Con fecha fin real conocida, la habitación se libera en ese día.
             // Un contrato sin fin real no permite agendar otro contrato superpuesto.

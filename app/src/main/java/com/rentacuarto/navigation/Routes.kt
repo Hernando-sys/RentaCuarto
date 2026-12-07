@@ -1,6 +1,6 @@
 package com.rentacuarto.navigation
 
-/** Navegación exclusiva de las pantallas P01 a P12 del prototipo. */
+/** Navegación de módulos operativos y económicos de RentaCuarto v1.0.0. */
 sealed class Routes(val ruta: String) {
     object Inicio : Routes("inicio")
     object Alertas : Routes("alertas")
@@ -22,6 +22,17 @@ sealed class Routes(val ruta: String) {
     object CrearInquilino : Routes("crearInquilino")
     object ActualizarInquilino : Routes("actualizarInquilino/{idInquilino}") {
         fun crearRuta(id: Int) = "actualizarInquilino/$id"
+    }
+    object Economia : Routes("economia")
+    object Cobros : Routes("cobros/{idContrato}") {
+        fun crearRuta(id: Int = 0) = "cobros/$id"
+    }
+    object Garantias : Routes("garantias/{idContrato}") {
+        fun crearRuta(id: Int = 0) = "garantias/$id"
+    }
+    object Gastos : Routes("gastos")
+    object Informes : Routes("informes/{idContrato}") {
+        fun crearRuta(id: Int = 0) = "informes/$id"
     }
     object Contratos : Routes("contratos")
     object CrearContrato : Routes("crearContrato/{idHabitacion}") {

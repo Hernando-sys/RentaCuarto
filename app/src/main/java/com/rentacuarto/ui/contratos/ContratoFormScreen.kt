@@ -40,7 +40,8 @@ fun ContratoFormScreen(
     var garantias by rememberSaveable { mutableStateOf("1") }
     var adelantadas by rememberSaveable { mutableStateOf("0") }
     var mensaje by rememberSaveable { mutableStateOf("") }
-    val disponibles = habitaciones.filter { it.id !in ocupadas }
+    val activas = propiedades.map { it.id }.toSet()
+    val disponibles = habitaciones.filter { it.id !in ocupadas && it.propiedadId in activas }
     val habitacion = habitaciones.find { it.id == habitacionId }
     val inquilino = inquilinos.find { it.id == inquilinoId }
 

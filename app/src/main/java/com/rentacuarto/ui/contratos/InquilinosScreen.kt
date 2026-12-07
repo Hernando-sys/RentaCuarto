@@ -29,7 +29,7 @@ fun InquilinosScreen(viewModel: InquilinosViewModel, onCrear: () -> Unit,
     var buscar by rememberSaveable { mutableStateOf("") }
     var paraEliminar by remember { mutableStateOf<InquilinoEntity?>(null) }
     var mensaje by remember { mutableStateOf("") }
-    val lista = inquilinos.filter { it.nombres.contains(buscar, true) || it.dni.contains(buscar) }
+    val lista = inquilinos.filter { it.nombres.contains(buscar, true) || it.dni.contains(buscar) || it.telefono.contains(buscar) }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 17.dp, vertical = 17.dp),
             verticalArrangement = Arrangement.spacedBy(13.dp)) {
@@ -39,7 +39,7 @@ fun InquilinosScreen(viewModel: InquilinosViewModel, onCrear: () -> Unit,
                 BotonPrincipal("Inquilinos", {}, Modifier.weight(1f))
             }
             OutlinedTextField(buscar, { buscar = it }, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Buscar por nombre o DNI") }, singleLine = true,
+                placeholder = { Text("Buscar por nombre, DNI o teléfono") }, singleLine = true,
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = GrisTexto) },
                 shape = RoundedCornerShape(13.dp),
                 colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = BlancoRenta,

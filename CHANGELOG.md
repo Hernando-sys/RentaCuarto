@@ -1,6 +1,31 @@
+## [1.0.0] — Código de entrega académica (pendiente QA Android)
+
+- Room v3: archivado/reactivación de propiedades sin borrar historiales; migración v2→v3.
+- Búsqueda por teléfono y rango configurable de alertas contractuales.
+- Avisos sobre deuda generada/garantía antes de finalizar un contrato.
+- Informes de seis meses (cobros, gastos, ocupación) y compartir estado de cuenta mediante Intent de Android.
+- Más pruebas unitarias, Room, migración v1→v3 y navegación Compose.
+- Simplificada la configuración de JDK (sin plugin externo Foojay ni daemon JVM fijo), desactivado backup automático.
+- Esta versión requiere que el grupo ejecute todas las pruebas Android y recopile evidencias; no se inventan resultados.
+
 # Historial de cambios
 
 Los cambios describen entregables de código y documentación. No se usan como sustituto de pruebas en dispositivo.
+
+## [0.9.0-beta] — Integración funcional de finanzas (pre-final)
+
+### Agregado
+- Sección Finanzas en la navegación inferior y accesos a cobros/garantía desde contratos.
+- `CobrosViewModel`, `GastosViewModel` y `ConsultasViewModel` conectados a repositorios reales.
+- Pantallas de rentas, cargos, pagos, garantía, gastos e informes, con formularios y mensajes de error.
+- Correcciones y anulaciones lógicas de abonos, cargos y gastos, con recálculo de aplicaciones.
+- Pruebas instrumentadas de regresión económica y una prueba de migración de v1 a v2.
+- Documentos `12_AUDITORIA_USAGES.md`, `13_GUIA_VERSION_0_9.md` y `14_PLAN_QA_BETA.md`.
+
+### Conservado / delimitado
+- Sin cambios de esquema Room: `version=2`, diez Entity y diez DAO.
+- Las recepciones de garantía continúan sin bitácora individual por fecha/medio (limitación UML).
+- No hay servidor, nube ni exportación de informes. Los tests de v0.9 requieren ejecución en Android Studio.
 
 ## [Sin publicar] — Mantenimiento del repositorio
 

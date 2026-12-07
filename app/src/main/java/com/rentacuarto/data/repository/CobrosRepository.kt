@@ -9,7 +9,7 @@ import java.time.YearMonth
 
 /**
  * Núcleo de datos económicos (RF08–RF11, RF18, RF21).
- * Los métodos se exponen a futuro ViewModels; todavía no se crean pantallas.
+ * Expuesto a CobrosViewModel y a las pantallas de Finanzas.
  * Las transacciones y la redistribución evitan estados incoherentes.
  */
 class CobrosRepository(private val bd: RentaCuartoDatabase) {
@@ -24,6 +24,8 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
     fun listarCargos(rentaId: Int): Flow<List<CargoServicioEntity>> = cargos.listarPorRenta(rentaId)
     fun listarAbonos(contratoId: Int): Flow<List<AbonoEntity>> = abonos.listarPorContrato(contratoId)
     fun listarAplicaciones(rentaId: Int): Flow<List<AplicacionAbonoEntity>> = aplicaciones.listarPorRenta(rentaId)
+    fun listarAplicacionesContrato(contratoId: Int): Flow<List<AplicacionAbonoEntity>> =
+        aplicaciones.observarContrato(contratoId)
     fun observarGarantia(contratoId: Int): Flow<List<GarantiaEntity>> = garantias.observar(contratoId)
 
     /** Devuelve el ID existente si el contrato-periodo ya fue generado. */
@@ -39,9 +41,16 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
             !vencimiento.isAfter(LocalDate.parse(contrato.fechaFinReal))) {
             "No se genera renta después del fin real del contrato."
         }
-        rentas.buscarPeriodo(contratoId, periodo.toString())?.id?.toLong()
-            ?: rentas.insertar(RentaEntity(contratoId=contratoId,periodo=periodo.toString(),
+        val existente = rentas.buscarPeriodo(contratoId, periodo.toString())
+        if (existente != null) {
+            existente.id.toLong()
+        } else {
+            val nueva = rentas.insertar(RentaEntity(contratoId=contratoId,periodo=periodo.toString(),
                 fechaVencimiento=vencimiento.toString(),rentaBaseCent=contrato.rentaMensualCent))
+            // Si un abono llegó antes de generar la renta, ahora debe aplicarse.
+            redistribuirDentroDeTransaccion(contratoId)
+            nueva
+        }
     }
 
     /** Inserta un cargo y recalcula todas las aplicaciones del contrato. */

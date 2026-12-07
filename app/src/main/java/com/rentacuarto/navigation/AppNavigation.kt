@@ -18,15 +18,19 @@ import com.rentacuarto.data.local.RentaCuartoDatabase
 import com.rentacuarto.data.repository.*
 import com.rentacuarto.ui.components.BarraNavegacion
 import com.rentacuarto.ui.contratos.*
+import com.rentacuarto.ui.economia.*
 import com.rentacuarto.ui.inicio.*
 import com.rentacuarto.ui.propiedades.*
 import com.rentacuarto.ui.theme.*
 
-/** Las pantallas actuales usan tres repositorios; la capa de datos económica se integra después en la interfaz. */
+/** Fabrica común: inyecta los repositorios de catálogo, contratos y economía a sus ViewModels. */
 private class FabricaViewModels(private val db: RentaCuartoDatabase): ViewModelProvider.Factory {
     private val propiedades = PropiedadesRepository(db)
     private val inquilinos = InquilinosRepository(db)
     private val contratos = ContratosRepository(db)
+    private val cobros = CobrosRepository(db)
+    private val gastos = GastosRepository(db)
+    private val consultas = ConsultasRepository(db)
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
@@ -34,11 +38,14 @@ private class FabricaViewModels(private val db: RentaCuartoDatabase): ViewModelP
         HabitacionesViewModel::class.java -> HabitacionesViewModel(propiedades) as T
         InquilinosViewModel::class.java -> InquilinosViewModel(inquilinos) as T
         ContratosViewModel::class.java -> ContratosViewModel(contratos) as T
+        CobrosViewModel::class.java -> CobrosViewModel(cobros) as T
+        GastosViewModel::class.java -> GastosViewModel(gastos) as T
+        ConsultasViewModel::class.java -> ConsultasViewModel(consultas, gastos) as T
         else -> error("ViewModel no reconocido: ${modelClass.simpleName}")
     }
 }
 
-/** NavHost del avance funcional: catálogo, contratos y formularios de edición. */
+/** Navegación de catálogo, contratos y economía final. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppNavigation() {
@@ -49,10 +56,13 @@ fun AppNavigation() {
     val habitacionesVM: HabitacionesViewModel = viewModel(factory = fabrica)
     val inquilinosVM: InquilinosViewModel = viewModel(factory = fabrica)
     val contratosVM: ContratosViewModel = viewModel(factory = fabrica)
+    val cobrosVM: CobrosViewModel = viewModel(factory = fabrica)
+    val gastosVM: GastosViewModel = viewModel(factory = fabrica)
+    val consultasVM: ConsultasViewModel = viewModel(factory = fabrica)
 
     val entrada by navController.currentBackStackEntryAsState()
     val ruta = entrada?.destination?.route ?: Routes.Inicio.ruta
-    val principales = setOf(Routes.Inicio.ruta, Routes.Propiedades.ruta, Routes.Contratos.ruta)
+    val principales = setOf(Routes.Inicio.ruta, Routes.Propiedades.ruta, Routes.Contratos.ruta, Routes.Economia.ruta)
     val esPrincipal = ruta in principales
     val propiedades by propiedadesVM.propiedades.collectAsState()
 
@@ -61,6 +71,11 @@ fun AppNavigation() {
         Routes.Alertas.ruta -> "Alertas"
         Routes.Propiedades.ruta -> "Propiedades"
         Routes.Contratos.ruta -> "Contratos"
+        Routes.Economia.ruta -> "Finanzas"
+        Routes.Gastos.ruta -> "Gastos"
+        Routes.Cobros.ruta -> "Rentas y abonos"
+        Routes.Garantias.ruta -> "Garantías"
+        Routes.Informes.ruta -> "Informes"
         Routes.Inquilinos.ruta -> "Inquilinos"
         Routes.CrearPropiedad.ruta -> "Registrar propiedad"
         Routes.CrearInquilino.ruta -> "Registrar inquilino"
@@ -173,13 +188,40 @@ fun AppNavigation() {
                 arguments = listOf(navArgument("idContrato") { type = NavType.IntType })) { item ->
                 val id = item.arguments?.getInt("idContrato") ?: 0
                 ContratoDetalleScreen(id, contratosVM, habitacionesVM, inquilinosVM, propiedadesVM,
-                    onFinalizar = { navController.navigate(Routes.FinalizarContrato.crearRuta(id)) })
+                    onFinalizar = { navController.navigate(Routes.FinalizarContrato.crearRuta(id)) },
+                    onCobros = { navController.navigate(Routes.Cobros.crearRuta(id)) },
+                    onGarantia = { navController.navigate(Routes.Garantias.crearRuta(id)) })
             }
             composable(Routes.FinalizarContrato.ruta,
                 arguments = listOf(navArgument("idContrato") { type = NavType.IntType })) { item ->
-                FinalizarContratoScreen(item.arguments?.getInt("idContrato") ?: 0, contratosVM) {
+                FinalizarContratoScreen(item.arguments?.getInt("idContrato") ?: 0, contratosVM, consultasVM) {
                     navController.popBackStack()
                 }
+            }
+            composable(Routes.Economia.ruta) {
+                EconomiaHomeScreen(
+                    onRentas = { navController.navigate(Routes.Cobros.crearRuta()) },
+                    onGarantias = { navController.navigate(Routes.Garantias.crearRuta()) },
+                    onGastos = { navController.navigate(Routes.Gastos.ruta) },
+                    onInformes = { navController.navigate(Routes.Informes.crearRuta()) }
+                )
+            }
+            composable(Routes.Cobros.ruta,
+                arguments = listOf(navArgument("idContrato") { type = NavType.IntType })) { item ->
+                CobrosScreen(cobrosVM, contratosVM,
+                    idInicial = item.arguments?.getInt("idContrato") ?: 0,
+                    onGarantia = { navController.navigate(Routes.Garantias.crearRuta(it)) },
+                    onEstadoCuenta = { navController.navigate(Routes.Informes.crearRuta(it)) })
+            }
+            composable(Routes.Garantias.ruta,
+                arguments = listOf(navArgument("idContrato") { type = NavType.IntType })) { item ->
+                GarantiasScreen(cobrosVM, contratosVM, item.arguments?.getInt("idContrato") ?: 0)
+            }
+            composable(Routes.Gastos.ruta) { GastosScreen(gastosVM, propiedadesVM) }
+            composable(Routes.Informes.ruta,
+                arguments = listOf(navArgument("idContrato") { type = NavType.IntType })) { item ->
+                InformesScreen(consultasVM, propiedadesVM, habitacionesVM, inquilinosVM, contratosVM,
+                    contratoInicial = item.arguments?.getInt("idContrato") ?: 0)
             }
         }
     }

@@ -3,6 +3,7 @@ package com.rentacuarto.ui.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.House
 import androidx.compose.material3.*
@@ -21,7 +22,8 @@ fun BarraNavegacion(navController: NavHostController, rutaActual: String?) {
     val secciones = listOf(
         Seccion(Routes.Inicio.ruta, "Inicio", Icons.Default.Home),
         Seccion(Routes.Propiedades.ruta, "Propiedades", Icons.Default.House),
-        Seccion(Routes.Contratos.ruta, "Contratos", Icons.Default.Assignment)
+        Seccion(Routes.Contratos.ruta, "Contratos", Icons.Default.Assignment),
+        Seccion(Routes.Economia.ruta, "Finanzas", Icons.Default.AttachMoney)
     )
     Column {
         HorizontalDivider(color = BordeRenta)

@@ -13,14 +13,16 @@ import com.rentacuarto.ui.propiedades.PropiedadesViewModel
 import com.rentacuarto.util.DineroUtils
 import com.rentacuarto.util.FechaUtils
 
-/** P11: solo condiciones contractuales, sin cobros ni garantías recibidas. */
+/** P11: detalle contractual con acceso a los módulos económicos de la entrega. */
 @Composable
 fun ContratoDetalleScreen(
     idContrato: Int, contratosViewModel: ContratosViewModel,
     habitacionesViewModel: HabitacionesViewModel,
     inquilinosViewModel: InquilinosViewModel,
     propiedadesViewModel: PropiedadesViewModel,
-    onFinalizar: () -> Unit
+    onFinalizar: () -> Unit,
+    onCobros: () -> Unit = {},
+    onGarantia: () -> Unit = {}
 ) {
     val flujo = remember(idContrato) { contratosViewModel.listarPorId(idContrato) }
     val contratos by flujo.collectAsState(initial=emptyList())
@@ -65,7 +67,11 @@ fun ContratoDetalleScreen(
             TextoSecundario("Rentas pactadas en garantía: ${contrato.numeroRentasGarantia}")
             TextoSecundario("Rentas adelantadas pactadas: ${contrato.numeroRentasAdelantadas}")
         }
-        MensajeInformativo("Las condiciones del contrato están disponibles. La interfaz de cobros y la liquidación de garantía siguen en desarrollo.")
+        MensajeInformativo("Las rentas, abonos y garantías se administran desde Finanzas. Las condiciones pactadas no registran pagos automáticamente.")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BotonPrincipal("Rentas y pagos", onCobros, Modifier.weight(1f))
+            BotonBorde("Garantía", onGarantia, Modifier.weight(1f))
+        }
         if (contrato.fechaFinReal == null)
             BotonBorde("Finalizar contrato", onFinalizar,
                 Modifier.fillMaxWidth(), peligro=true)
