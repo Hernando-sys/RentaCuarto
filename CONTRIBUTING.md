@@ -1,6 +1,5 @@
 # Cómo contribuir a RentaCuarto
 
-Agradecemos cambios que sean **comprobables, revisables y consistentes con el documento UML vigente**.
 
 ## Antes de cambiar código
 

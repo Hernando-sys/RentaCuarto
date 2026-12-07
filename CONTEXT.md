@@ -1,6 +1,6 @@
 # Contexto de dominio de RentaCuarto
 
-Este archivo resume los conceptos del negocio para mantener consistentes los nombres en el código y la documentación. La referencia principal es `docs/referencias/RentaCuarto_Proyecto_UML_Profesional.docx`, sección «Diccionario de términos».
+Este archivo resume los conceptos del negocio para mantener consistentes los nombres en el código y la documentación. La referencia principal es `docs/referencias/RentaCuarto_Proyecto.docx`, sección «Diccionario de términos».
 
 - **Propietario / Administrador:** único usuario que opera la aplicación; gestiona propiedades, contratos, rentas y gastos.
 - **Propiedad residencial:** casa o pequeño edificio que contiene habitaciones alquiladas mensualmente.

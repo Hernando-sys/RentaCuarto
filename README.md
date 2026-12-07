@@ -13,7 +13,7 @@ Los propietarios de casas y pequeños edificios suelen controlar habitaciones, i
 
 El propietario/administrador es el único usuario de la aplicación. **No requiere servidor, cuenta de usuario ni conexión permanente a Internet.** La información se almacena localmente con Room/SQLite.
 
-## Estado del desarrollo — v1.0.0 (entrega académica)
+## Estado del desarrollo — v1.0.0
 
 Esta versión integra **Inicio, Alertas, Propiedades, Habitaciones, Inquilinos, Contratos y Finanzas**.
 La sección **Finanzas** permite gestionar rentas mensuales, cargos por servicio, abonos, corrección y anulación de movimientos, depósitos en garantía y gastos. Se añadieron informes por propiedad con ocupación, cobranza efectiva, resultado operativo, deuda vencida y estado de cuenta por contrato.
@@ -90,6 +90,4 @@ Para saber exactamente qué falta, revisa el [estado y pendientes](docs/07_ESTAD
 
 ## Equipo
 
-Grupo 10: JeanCarlos Huanacuni Gomez, Álvaro Jesús Quispe Ñahui, Kevin Hernando Quispe Carbajal, Marco Alejandro Tafur Ari y Rodrigo Contreras Peña. La distribución por módulos está en [Organización del equipo](docs/11_EQUIPO_Y_GESTION.md).
-
-> **Seguridad y datos:** los nombres, DNI y teléfonos incluidos en el modo Debug son ficticios. No publiques registros de inquilinos reales, bases `.db`, contraseñas ni archivos de firma. El alcance es académico; no se afirma que existan nube, sincronización o respaldo externo implementados.
+Grupo 6: JeanCarlos Huanacuni Gomez, Álvaro Jesús Quispe Ñahui, Kevin Hernando Quispe Carbajal, Marco Alejandro Tafur Ari y Rodrigo Contreras Peña. La distribución por módulos está en [Organización del equipo](docs/11_EQUIPO_Y_GESTION.md).
