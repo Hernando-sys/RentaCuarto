@@ -1,22 +1,25 @@
-# 10 · Hoja de ruta
+# 10 · Hoja de ruta de consolidación
 
-El documento UML plantea periodos relativos T1–T10; **no fija fechas calendario definitivas**. Esta hoja de ruta es una secuencia técnica propuesta según dependencias, no evidencia de cumplimiento.
+Esta hoja de ruta es una secuencia de dependencias, no un cronograma con fechas ni prueba de trabajo realizado. El detalle de historias está en el Product Backlog de la raíz.
 
-| Hito | Trabajo | Entregable de cierre |
-|---|---|---|
-| 1 · Consolidación actual | Revisión de navegación, CRUD y contratos; calidad del paquete | Compilación + pruebas de regresión P01–P12 |
-| 2 · Persistencia y cálculo | Validar Room v2, migración 1→2, abonos/cargos/gastos/garantías | Tests DAO, transacciones y cálculos económicos |
-| 3 · Interfaz de cobros | Rentas, cargos, abonos, estado de cuenta y garantías | Flujos RF08–RF11, RF18, RF21 con pantallas |
-| 4 · Panel económico | Deuda vencida, cobros efectivos, gastos y resultado | RF13–RF16 completos y conciliados |
-| 5 · Históricos y extensiones | Filtros por fecha, gráficas, alertas configurables, compartir | RF07, RF17, RF19, RF20, RF22 con pruebas |
-| 6 · Entrega | Pruebas API 24 + otra versión, uso offline, APK, evidencia y revisión | APK instalable, documentación y acta QA |
+| Fase | Objetivo | Historias/tareas principales | Criterio de cierre |
+|---|---|---|---|
+| 1 · Asegurar línea base | Alinear requisitos, documentación y estado real | PB01–PB22; `docs/06`, `docs/16`, PBT11 | Cada requisito tiene criterio, código, brecha y estado QA distinguido. |
+| 2 · Corregir bloqueantes | Eliminar errores de integridad y privacidad | PBT01, PBT02, PB03, PB05 | Pruebas de archivado, intervalos y respaldo aprobadas. |
+| 3 · Validar persistencia y economía | Probar migraciones y operaciones financieras | PBT03, PB08–PB18, PB21 | Room v1→v3, FIFO, garantías, cargos y gastos conciliados. |
+| 4 · Completar extensiones | Cerrar alertas, compartición, histórico y gráficos | PB17, PB19, PB20, PB22 | Criterios de aceptación ejecutados y documentados. |
+| 5 · Acreditar RNF | Medir compatibilidad, rendimiento, accesibilidad y offline | PBT04–PBT07 | Matriz RNF con evidencias y resultados reproducibles. |
+| 6 · Entrega | Publicar artefacto verificable | PBT08–PBT10 | APK Release instalado/probado, CI, tag, Release y acta QA. |
 
-**Regla de prioridad:** las funcionalidades nucleares RF01–RF16 se consolidan antes de las extensiones RF17–RF22, salvo dependencias necesarias.
+## Dependencias críticas
 
-## Riesgos principales
+- Disponibilidad depende de contrato e historial.
+- Rentas dependen de contrato y fecha de primer vencimiento.
+- Abonos dependen de rentas, cargos y aplicaciones.
+- Resultado mensual depende de abonos efectivos y gastos.
+- Histórico/gráficos dependen de consultas correctas y una definición explícita de qué significa «histórico».
+- Release depende de compilación, pruebas y política de privacidad.
 
-- **Migraciones:** definir esquema y respaldos antes de cambiar tablas.
-- **Rentas/abonos:** revisar cargos modificados, pagos parciales y saldo a favor.
-- **Garantías:** recepción efectiva, aplicación interna y devoluciones no deben mezclarse con cobros.
-- **Trabajo paralelo:** otro integrante debe revisar los PR que cambien contratos o dinero.
-- **Entorno:** todos los equipos deben usar versiones compatibles de Android Studio/AGP/Gradle.
+## Regla de programación
+
+El equipo estima y asigna fechas después de confirmar disponibilidad, dependencias y responsable real. No se reconstruyen iteraciones históricas sin commits, PR o actas que las acrediten.

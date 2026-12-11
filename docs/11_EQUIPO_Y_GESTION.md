@@ -1,30 +1,43 @@
 # 11 · Equipo, responsabilidades y colaboración
 
-Basado en la sección 8 del documento UML profesional. Los responsables representan **distribución planificada**, no necesariamente autoría final de cada commit.
+La tabla conserva la distribución **planificada** que aparece en la documentación del proyecto. No es una afirmación de autoría ni acredita que cada persona haya completado el módulo asignado.
 
-| Integrante | Responsabilidad base | RF asignados | Aporte transversal |
-|---|---|---|---|
-| JeanCarlos Huanacuni Gomez | Propiedades y habitaciones | RF01–RF03 | Configuración Android/Room, integración inicial |
-| Álvaro Jesús Quispe Ñahui | Inquilinos, contratos y garantías | RF04–RF07, RF18 | Validación de vigencia y pruebas contractuales |
-| Kevin Hernando Quispe Carbajal | Rentas, cargos y abonos | RF08–RF11, RF21 | Distribución de abonos e integridad económica |
-| Marco Alejandro Tafur Ari | Panel y consultas | RF12–RF14, RF17, RF20 | Indicadores, historial y reportes |
-| Rodrigo Contreras Peña | Gastos y evaluación | RF15–RF16, RF19, RF22 | Resultado económico y compartir información |
+| Área planificada | RF | Responsabilidad |
+|---|---|---|
+| Inmuebles y habitaciones | RF01–RF03 | Propiedades, habitaciones, disponibilidad, integridad y pruebas de archivo. |
+| Inquilinos, contratos y garantías | RF04–RF07, RF18 | Datos de inquilinos, vigencia, cierre contractual y garantía. |
+| Rentas, cargos y abonos | RF08–RF11, RF21 | Generación de rentas, FIFO, cargos, correcciones y estados de cuenta. |
+| Panel y consultas | RF12–RF14, RF17, RF20 | Ocupación, deuda, cobros, alertas e históricos. |
+| Gastos y evaluación económica | RF15–RF16, RF19, RF22 | Gastos, resultados, compartir y gráficos comparativos. |
 
-## Revisión cruzada planificada
+La asignación nominal del grupo se conserva en el material académico del equipo y debe confirmarse antes de incluir nombres como responsables reales del backlog.
 
-- ER, Room y migraciones: **JeanCarlos**, revisión de **Kevin**.
-- Contratos y garantías: **Álvaro**, revisión de **Kevin**.
-- Rentas y abonos: **Kevin**, revisión de **Álvaro**.
-- Panel e informes: **Marco**, revisión de **Rodrigo**.
-- Gastos y resultados: **Rodrigo**, revisión de **Marco**.
-- Demo e informe: **todo el grupo**, evidencia conjunta.
+## Cómo acreditar contribuciones
+
+Para cada integrante reunir:
+
+- Commits propios relacionados con una historia o corrección.
+- PR abiertos/cerrados y archivos modificados.
+- Revisiones de PR y comentarios técnicos.
+- Issues, pruebas ejecutadas, evidencias y documentos elaborados.
+- Actas o acuerdos del equipo cuando el trabajo no se refleja en Git.
+
+No atribuir porcentajes de participación únicamente por número de commits. Un commit compartido, squash merge o trabajo fuera de Git puede requerir evidencia complementaria.
 
 ## Flujo de trabajo
 
-1. Abrir issue con RF, alcance y criterio verificable.
-2. Crear rama desde `main` y realizar cambios acotados.
-3. Ejecutar Sync/Build/test y registrar resultado exacto.
-4. Abrir PR y enlazar documentación; solicitar revisión cruzada.
-5. Integrar tras revisión y verificación de navegación / DB cuando corresponda.
+1. Seleccionar historia PB y abrir issue/tarea.
+2. Confirmar responsable, criterio de aceptación y alcance.
+3. Crear rama desde `main` y mantener cambios acotados.
+4. Ejecutar las pruebas pertinentes y guardar resultados.
+5. Abrir PR con RF/RN/RNF, pruebas y evidencias.
+6. Solicitar revisión de otro integrante.
+7. Corregir comentarios, integrar y actualizar trazabilidad.
 
-El cronograma académico se expresa en fases **T1–T10**; debe asignarse a fechas reales después de confirmarlas con el docente.
+## Revisión cruzada
+
+Las tareas que afecten contratos, rentas, abonos, garantías o gastos requieren una segunda revisión. La asignación de revisor se registra en el PR; no se presume por el plan.
+
+## Cronograma
+
+El UML utiliza periodos relativos T1–T10. No se transforman en fechas calendario sin confirmar fechas reales con el equipo/docente.

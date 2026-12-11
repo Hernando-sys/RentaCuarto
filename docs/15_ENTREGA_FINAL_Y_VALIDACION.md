@@ -1,71 +1,78 @@
 # 15 · Entrega académica v1.0.0 — instalación y validación
 
-**Estado:** código fuente de entrega final preparado, pendiente de ejecutar `assembleDebug`, tests unitarios y tests instrumentados en Android Studio antes de presentarlo. Este archivo no inventa resultados de QA.
+**Estado:** código fuente preparado; compilación y QA Android no acreditadas en el corte de esta documentación. No se publicará como versión validada hasta cerrar los procedimientos siguientes.
 
-## Tecnologías del curso
+## Tecnologías y alcance
 
-- Android Studio + Kotlin, Jetpack Compose, ViewModel, Navigation Compose.
-- Room/SQLite con DAO, entidades y SQL; sin API remota, Firebase, frameworks de gráficos ni servicios que no se utilicen en la asignatura.
-- Interfaces y validaciones en español. Monetarios como `Long` en céntimos y fechas `AAAA-MM-DD`.
-- Módulo único `app`, organización `ui/`, `navigation/`, `data/`, `util/`.
+- Kotlin, Jetpack Compose, Material 3, Navigation Compose y ViewModel.
+- Room/SQLite con diez entidades y diez DAO.
+- Sin API remota, Firebase, login ni sincronización en el alcance actual.
+- Módulo único `app`, estructura `ui/`, `navigation/`, `data/`, `util/`.
+- Importes `Long` en céntimos y fechas ISO.
 
-## Procedimiento obligatorio de validación (Windows)
+## Validación en Windows
 
-1. Abrir la carpeta que contiene `settings.gradle.kts`.
-2. Configurar Gradle JDK adecuado para la cadena de Android Studio, instalar SDK API 37 y sincronizar.
-3. En el terminal del proyecto: 
+1. Abrir la carpeta con `settings.gradle.kts`.
+2. Configurar JDK/SDK conforme al wrapper y AGP; instalar API 37 para compilar y API 24 para compatibilidad.
+3. Sincronizar Gradle.
+4. Ejecutar:
 
 ```powershell
 .\gradlew.bat clean assembleDebug
 .\gradlew.bat testDebugUnitTest
 ```
 
-4. Iniciar el emulador (Android API 24 o superior), confirmar `adb devices` con estado `device` y ejecutar:
+5. Iniciar emulador o conectar dispositivo; verificar `adb devices`.
+6. Ejecutar:
 
 ```powershell
 .\gradlew.bat connectedDebugAndroidTest
+.\gradlew.bat assembleRelease
 ```
 
-5. Instalar el APK debug, ejecutar los casos manuales de la tabla, cerrar y reabrir la app, repetir en modo avión.
-6. Guardar captura/salida con fecha y modelo/API. **No publicar ni entregar como aprobado si falla alguna prueba**.
+7. Instalar cada artefacto que corresponda, recorrer M01–M15, reiniciar, probar modo avión y capturar resultados.
+8. Ejecutar los criterios RNF02/RNF03 y documentar dispositivo/dataset/mediciones.
+9. No marcar como aprobada la entrega si falla una prueba crítica o si falta la evidencia.
 
-## Pruebas automáticas incluidas
+## Pruebas incluidas en el repositorio
 
-- `CalculosCobrosTest`, `CalculosEconomicosAdicionalTest`: reparto FIFO, abonos parciales/excedentes, vencimientos, saldos y límites.
-- `DineroUtilsTest`, `ReglasContratoTest`, `PeriodosUtilsTest`: céntimos, fechas válidas, evolución de seis meses.
-- `RentaCuartoDatabaseTest`, `EconomiaRegresionTest`, `ValidacionesNegocioTest`, `PropiedadesArchivoTest`: contratos, claves, cobros, garantías, archivo de propiedades y gastos en Room.
-- `MigracionV1aV3Test`: archivo SQLite v1 con registros, migrado con `MIGRACION_1_2` y `MIGRACION_2_3`, sin pérdida del contrato.
-- `InterfazBasicaTest`: arranque Compose y menú Finanzas.
+Unitarias: `CalculosCobrosTest`, `CalculosEconomicosAdicionalTest`, `DineroUtilsTest`, `PeriodosUtilsTest`, `ReglasContratoTest`.
 
-## Guion de pruebas manuales (no reemplazadas por tests de métodos)
+Instrumentadas: `EconomiaRegresionTest`, `InterfazBasicaTest`, `MigracionV1aV3Test`, `PropiedadesArchivoTest`, `RentaCuartoDatabaseTest`, `ValidacionesNegocioTest`.
 
-| ID | Acción | Resultado esperado |
-|---|---|---|
-| M01 | Crear una propiedad, dos habitaciones y reiniciar | Datos persistentes |
-| M02 | Registrar el código de habitación repetido | Error visible, sin duplicidad |
-| M03 | Registrar inquilino, buscar por teléfono, editarlo | Datos actualizados |
-| M04 | Registrar contrato y repetir en habitación ocupada | Segundo registro rechazado |
-| M05 | Finalizar contrato con deuda y garantía recibida | Advertencia, historial conservado |
-| M06 | Archivar una propiedad con habitaciones, luego reactivar | Historia conservada, reaparece en Activas |
-| M07 | Generar renta dos veces | Una renta por contrato y periodo |
-| M08 | Registrar abonos parciales, corregir y anular | Saldos recalculados y movimientos trazables |
-| M09 | Registrar cargo extra, editarlo y anularlo | Exigible recalculado |
-| M10 | Recibir y liquidar garantía | No supera el recibido, no se cuenta como nuevo efectivo |
-| M11 | Registrar y anular gasto, consultar resumen | Anulado excluido del resultado mensual |
-| M12 | Informe de ocupación y deuda por fecha, seis meses, compartir | Resultados visibles, aplicación para compartir texto |
-| M13 | Reiniciar app y repetir flujo en modo avión | Sin pérdida de datos ni conexión requerida |
-| M14 | Probar en API 24 y otra versión | Sin cierres inesperados |
+La lista de archivos no implica ejecución ni porcentaje de cobertura.
 
-## Limitaciones honestas
+## Casos manuales
 
-- El modelo de 10 tablas del UML guarda **totales** recibidos/devueltos de garantía; no tiene un libro auxiliar de cada movimiento con fecha/medio. No se presenta como auditoría financiera completa.
-- Los informes históricos se derivan de los datos actuales y de sus fechas; una corrección retroactiva de cargos no reconstruye todas las versiones pasadas.
-- No existe sincronización/nube ni inicio de sesión; es una app local para el propietario. Android backup está desactivado para evitar respaldos automáticos de datos de inquilinos.
-- Para instalar sobre la **misma aplicación y el mismo archivo de BD**, Room v1→v2→v3 preserva datos. Cambiar `applicationId`, nombre de base o instalar variantes `debug`/`release` separadas **no transfiere datos automáticamente**.
-- Se requiere revisar rendimiento/ergonomía con datos reales, pero únicamente se deben usar datos ficticios en capturas públicas.
+Ver `docs/08_GUIA_DE_PRUEBAS.md`, M01–M15. El registro debe incluir API, dispositivo, commit, datos ficticios, resultado observado, evidencia y responsable.
 
-## Registro para completar con el grupo
+## Limitaciones conocidas que deben declararse
 
-| Fecha | Android API/dispositivo | `assembleDebug` | `testDebugUnitTest` | `connectedDebugAndroidTest` | M01–M14 | Responsable |
-|---|---|---|---|---|---|---|
-| Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Equipo |
+- El modelo de garantía guarda totales pactados/recibidos/devueltos/aplicados; no una bitácora individual con fecha/medio por movimiento.
+- Los informes históricos se construyen con datos actuales y fechas de movimientos; la edición retroactiva no reconstruye todas las versiones pasadas.
+- Los cargos y gastos se editan sobre el registro actual; no hay historial completo de versiones.
+- La generación de rentas es manual/bajo demanda.
+- La alerta visible encontrada se centra en contratos próximos al fin pactado; la alerta de obligaciones vencidas debe cerrarse para RF17.
+- La compartición visible encontrada es de estado de cuenta; falta acreditar constancia individual de abono para RF19.
+- Las barras de evolución de seis meses no acreditan por sí solas RF22 completo.
+- No hay backend, nube ni autenticación multiusuario.
+
+## Seguridad: estado real
+
+El `AndroidManifest.xml` inspeccionado declara `android:allowBackup="true"`. Los archivos de reglas de extracción deben revisarse; por tanto, **no es correcto afirmar que el backup está desactivado**. Resolver PBT02 y validar el comportamiento de Auto Backup antes de usar datos reales o publicar el APK.
+
+## Publicación
+
+Solo después de QA:
+
+1. Generar APK Release y probar instalación limpia.
+2. Verificar que no incluya datos ficticios ni secretos.
+3. Crear tag versionado y GitHub Release con notas/evidencia.
+4. Adjuntar APK únicamente después de verificarlo.
+5. Actualizar README, CHANGELOG, trazabilidad y acta QA.
+
+## Registro de validación
+
+| Fecha | Commit | API/dispositivo | assembleDebug | unit tests | instrumented tests | Release | M01–M15 | RNF | Responsable/evidencia |
+|---|---|---|---|---|---|---|---|---|---|
+| Pendiente | — | — | No ejecutado | No ejecutado | No ejecutado | No acreditado | Pendiente | Pendiente | — |

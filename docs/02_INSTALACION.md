@@ -1,14 +1,14 @@
 # 02 · Instalación y configuración
 
-## Requisitos
+## Requisitos observados
 
-- Windows, Linux o macOS con **Android Studio compatible con AGP 9.5.2**.
-- Android SDK **API 37** disponible para `compileSdk` (declarado en el proyecto).
-- JDK adecuado para la versión de Gradle y AGP instalada. En Android Studio selecciona **Gradle JDK** compatible; se eliminó el archivo local que obligaba a descargar Java 25 en cada equipo.
-- Emulador o teléfono con **Android 7.0 (API 24) o superior**.
-- Internet al sincronizar por primera vez, para descargar dependencias. **La app funciona offline** tras instalarse.
+- Android Studio compatible con la cadena de Android Gradle Plugin (AGP) y Gradle declarada en el repositorio.
+- Android SDK API 37 para `compileSdk` y `targetSdk`.
+- Gradle JDK compatible con el wrapper y AGP del proyecto; no cambiar la versión por ensayo sin coordinar con el equipo.
+- Emulador o dispositivo Android API 24 o superior.
+- Internet durante la primera sincronización para descargar dependencias. La aplicación instalada no requiere conexión para el núcleo local.
 
-> Si Android Studio muestra `AGP 9.5.2 is incompatible`, el problema es de compatibilidad del IDE y no necesariamente del código Kotlin. Actualiza Android Studio o acuerda una matriz de versiones con el equipo antes de cambiar AGP.
+Consulta `app/build.gradle.kts`, `gradle/libs.versions.toml` y `gradle/wrapper/gradle-wrapper.properties` para las versiones exactas. Evita copiar versiones de una guía antigua si el version catalog cambió.
 
 ## Abrir el proyecto
 
@@ -16,44 +16,46 @@
 git clone https://github.com/Hernando-sys/RentaCuarto.git
 ```
 
-En Android Studio: **File → Open** → selecciona directamente la carpeta con `settings.gradle.kts` y `app/` → **Sync Project with Gradle Files** → selecciona módulo `app` → **Run**.
+En Android Studio: **File → Open** → seleccionar la carpeta que contiene `settings.gradle.kts` → sincronizar Gradle → seleccionar el módulo `app` → ejecutar la variante `debug`.
 
-Si el código está dentro de dos carpetas `RentaCuarto/RentaCuarto`, abre **la interior que contiene `settings.gradle.kts`**.
+## Variantes e identificadores
 
-## Configuración técnica
+- Aplicación normal: `com.rentacuarto`.
+- Debug: `com.rentacuarto.debug` (por `applicationIdSuffix = ".debug"`).
+- La fuente `app/src/debug/` contiene datos ficticios y no se compila en Release.
+- El proyecto experimental anterior usó otro `applicationId`; Android no transfiere datos automáticamente entre identificadores distintos.
 
-- `gradle/libs.versions.toml`: versiones y alias de dependencias.
-- `app/build.gradle.kts`: configuración Android, SDK, KSP, Compose, desugaring, pruebas.
-- `settings.gradle.kts`: repositorios Google/Maven y módulo `:app`.
-- `gradle/wrapper/`: versión consistente del ejecutor Gradle.
-- `app/src/main/AndroidManifest.xml`: entrada de Android.
-
-`applicationId` de la aplicación normal: **`com.rentacuarto`**. La variante `debug` usa **`com.rentacuarto.debug`** y se instala por separado. La fuente Debug inserta datos ficticios en una base local solo si está vacía; no se incluye en la variante `release`.
-
-**Atención a instalaciones anteriores:** el proyecto experimental utilizó otro `applicationId` (`com.rentacuarto.expo`) y base `rentacuarto_expo.db`. Android considera cada `applicationId` una aplicación distinta: **no transfiere automáticamente sus datos** al nuevo paquete. Haz una exportación respaldada antes de cambiar de instalación si ingresaste registros propios.
-
-## Ejecutar pruebas
+## Comandos de validación
 
 ```bash
-# Pruebas unitarias locales
+# Windows
+.\gradlew.bat clean assembleDebug
+.\gradlew.bat testDebugUnitTest
+.\gradlew.bat connectedDebugAndroidTest
+.\gradlew.bat assembleRelease
+
+# Linux / macOS
+./gradlew clean assembleDebug
 ./gradlew testDebugUnitTest
-# Pruebas instrumentadas: emulador encendido
 ./gradlew connectedDebugAndroidTest
-# Compilar APK de depuración
-./gradlew assembleDebug
+./gradlew assembleRelease
 ```
 
-En Windows usa `.\gradlew.bat` en lugar de `./gradlew`.
+Las pruebas instrumentadas requieren dispositivo/emulador detectado por `adb devices`. Los comandos no acreditan resultados hasta que se ejecutan y se guarda su salida.
 
-## Resolución rápida de problemas
+## Problemas frecuentes
 
-| Síntoma | Acción |
+| Síntoma | Revisión |
 |---|---|
-| `Module not specified` | Abrir la carpeta correcta, sincronizar y seleccionar `app`. |
-| AGP no compatible | Actualizar el IDE compatible o coordinar el downgrade de toda la cadena de dependencias. |
-| `SDK location not found` | Configurar Android SDK en Android Studio; no subir `local.properties`. |
-| Error de KSP/Room | Revisar `libs.versions.toml`, sincronizar y comprobar versiones Kotlin/KSP. |
-| Error de migración Room | No borrar datos a ciegas: consultar Logcat, respaldar DB y revisar esquema v1/v2. |
-| No aparecen datos ficticios | Instalar **debug**; verificar que la base de esa app esté vacía y revisar Logcat. |
+| `SDK location not found` | Configurar Android SDK en Android Studio; no versionar `local.properties`. |
+| AGP no compatible | Alinear Android Studio, AGP, Gradle y JDK a las versiones del proyecto. |
+| Error de KSP/Room | Revisar `libs.versions.toml` y sincronización Kotlin/KSP/Room. |
+| Error de migración | Conservar la base, revisar Logcat y verificar el esquema; no borrar datos como solución automática. |
+| No aparecen datos ficticios | Instalar Debug y verificar si su base local está vacía. |
+| Tests instrumentados no arrancan | Confirmar `adb devices` y que el dispositivo esté en estado `device`. |
 
-La compilación completa y los resultados en dispositivos **deben registrarse** en [Pruebas](08_GUIA_DE_PRUEBAS.md); no se asume que hayan pasado por el simple hecho de existir el código.
+## Datos y privacidad
+
+Usa datos ficticios para QA y capturas. La configuración actual inspeccionada declara `allowBackup="true"`; por tanto, no se debe afirmar que el respaldo automático está desactivado. La política debe corregirse conforme a `SECURITY.md` antes de introducir datos personales reales.
+
+Registra la compilación y los resultados Android en `docs/08_GUIA_DE_PRUEBAS.md`.

@@ -2,9 +2,9 @@
 
 ## Contexto
 
-RentaCuarto es una solución Android de uso local para la administración mensual de habitaciones residenciales por parte de un **Propietario/Administrador**. El inquilino es responsable de un contrato, pero no tiene sesión ni acceso propio a la aplicación.
+RentaCuarto es una aplicación Android local para administrar el alquiler mensual de habitaciones residenciales por parte de un único actor: **Propietario/Administrador**. El inquilino es la persona responsable del contrato; no tiene sesión propia.
 
-Centraliza propiedades, habitaciones, inquilinos, contratos, rentas, cargos por servicios, abonos, depósitos en garantía y gastos. Las consultas económicas son derivadas; no debe almacenarse una copia redundante de cada saldo.
+El producto organiza propiedades, habitaciones, inquilinos, contratos, rentas, cargos por servicio, abonos, depósitos en garantía, gastos y consultas económicas. La ocupación, los estados de renta, los saldos y los resultados se derivan de los registros persistidos; no deben duplicarse como estados independientes sin justificación.
 
 ## Objetivos específicos (UML, sección 1)
 
@@ -14,21 +14,36 @@ Centraliza propiedades, habitaciones, inquilinos, contratos, rentas, cargos por 
 - **OE04:** historial y trazabilidad contractual y de garantías.
 - **OE05:** informes mensuales con cobros efectivamente recibidos y gastos clasificados.
 
-## Organización del producto
+## Organización funcional
 
-**A · Inmuebles:** RF01–03. **B · Inquilinos/contratos:** RF04–07 y RF18. **C · Cobros:** RF08–11, RF19 y RF21. **D · Panel/informes:** RF12–14, RF17, RF20 y RF22. **E · Gastos:** RF15–16.
+- **A · Inmuebles y habitaciones:** RF01–RF03.
+- **B · Inquilinos, contratos y garantías:** RF04–RF07 y RF18.
+- **C · Rentas, cargos, abonos y estados de cuenta:** RF08–RF11, RF19 y RF21.
+- **D · Panel, alertas e informes:** RF12–RF14, RF17, RF20 y RF22.
+- **E · Gastos y evaluación económica:** RF15–RF16.
 
-## Restricciones actuales
+El alcance normativo completo se conserva en `docs/06_TRAZABILIDAD_RF.md`, `docs/05_REGLAS_DE_NEGOCIO.md` y `docs/16_TRAZABILIDAD_RNF.md`.
 
-- Android con **minSdk 24**; Kotlin, Jetpack Compose + Material 3, ViewModel, Room y SQLite.
-- Aplicación **sin servidor, sin autenticación y sin conexión obligatoria**.
-- Montos en **Long céntimos**, fechas en formato `AAAA-MM-DD` y periodos `AAAA-MM`.
-- La **fecha fin pactada es informativa**; únicamente `fechaFinReal` finaliza el contrato.
-- La garantía **pactada** no equivale a garantía **recibida**.
-- El resultado económico es **operativo**, no utilidad contable ni renta gravable.
+## Restricciones y decisiones de dominio
 
-## Delimitación del avance
+- Android con minSdk 24; Kotlin, Jetpack Compose, Material 3, ViewModel, Room y SQLite.
+- Aplicación local, sin servidor, autenticación ni sincronización en el alcance actual.
+- Montos almacenados como `Long` en céntimos; presentación con dos decimales.
+- Fechas persistidas como `AAAA-MM-DD`; periodos como `AAAA-MM`.
+- El fin pactado no finaliza automáticamente un contrato; el cierre depende del fin real confirmado.
+- La garantía pactada no equivale a dinero recibido.
+- El origen `GARANTIA` identifica una aplicación interna; no se contabiliza como nuevo cobro efectivo.
+- El resultado mensual es operativo: abonos efectivos del mes menos gastos del mismo periodo. No equivale a utilidad contable ni renta gravable.
+- Las rentas se generan bajo demanda; no existe un programador mensual automático.
 
-El objetivo documentado abarca RF01–RF22. La interfaz actual permite completar el ciclo desde registrar una propiedad hasta finalizar un contrato. La base de datos incluye el modelo económico, pero las pantallas de cobro y gasto se desarrollarán posteriormente.
+## Estado actual observado
 
-**Fuente:** [Documento UML](referencias/RentaCuarto_Proyecto_UML_Profesional.docx), apartados 1–4.
+La rama principal inspeccionada incluye Inicio, Alertas, Propiedades, Habitaciones, Inquilinos, Contratos y pantallas económicas para rentas, cargos, abonos, garantías, gastos e informes. El estado de implementación por RF se detalla en la matriz; todos los requisitos siguen pendientes de acreditación de QA Android.
+
+## Fuera del alcance implementado
+
+No se debe presentar como existente: API REST, Firebase, sincronización multidispositivo, cuentas de inquilinos, acceso multiusuario, respaldo en nube, libro de auditoría temporal completo ni generación automática programada de rentas.
+
+## Fuente
+
+`docs/referencias/RentaCuarto_Proyecto_UML.docx`, secciones 1–3. Es la fuente de alcance; los documentos de implementación describen lo que existe y no sustituyen al UML.

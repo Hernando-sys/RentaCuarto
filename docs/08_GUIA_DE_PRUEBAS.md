@@ -1,63 +1,98 @@
 # 08 · Plan de pruebas y evidencias
 
-Los siguientes casos son **instrucciones reproducibles**, no un reporte de éxito. Registra las pruebas realmente ejecutadas en la tabla final.
+Este documento define procedimientos; **no reporta resultados aprobados**. La ejecución debe registrarse con fecha, dispositivo/API, responsable, resultado observado y evidencia.
 
-## Pruebas de aplicación actual
-
-| ID | Procedimiento | Resultado esperado |
-|---|---|---|
-| AP-01 | Registrar una propiedad y cerrar/reabrir app | Propiedad persistida en la lista |
-| AP-02 | Agregar dos habitaciones con el mismo código a una propiedad | La segunda alta se rechaza |
-| AP-03 | Registrar inquilino con DNI de 8 dígitos; repetirlo | Segundo registro rechazado |
-| AP-04 | Registrar contrato vigente en habitación libre | Contrato visible; habitación ocupada |
-| AP-05 | Intentar otro contrato sin finalizar para la habitación | Alta bloqueada |
-| AP-06 | Finalizar contrato con fecha real válida | Contrato finalizado e historial conservado |
-| AP-07 | Revisar Inicio después de finalizar | Ocupación y disponibilidad se actualizan |
-| AP-08 | Ejecutar procesos AP-01–06 en modo avión | Sin conexión obligatoria |
-| AP-09 | Navegar Propiedades → Registrar → Atrás → Inicio | Abre Inicio, no otra sección |
-
-## Pruebas económicas con DAO/repositorio (sin UI todavía)
-
-| ID | Escenario del UML | Resultado esperado |
-|---|---|---|
-| EC-01 | Generar dos veces la renta 2026-11 para el mismo contrato | Un registro único por contrato-periodo |
-| EC-02 | Renta S/500 + cargo S/30 + abonos S/200 y S/330 | Aplicado S/530, saldo cero, PAGADA |
-| EC-03 | Abono parcial en dos rentas con distinta antigüedad | Primera renta cubierta antes de la segunda |
-| EC-04 | Anular/corregir un abono ya aplicado | Anterior queda anulado; nuevas aplicaciones coherentes |
-| EC-05 | Registrar cargo adicional después de pagar | Exigible y aplicaciones se recalculan |
-| EC-06 | Garantía pactada S/500, recibida S/300, devolución S/350 | Rechazo por sobreliquidación |
-| EC-07 | Aplicar internamente S/100 de garantía | Origen GARANTIA; no aumenta cobros efectivos |
-| EC-08 | Cobros efectivos S/1 000, garantía aplicada S/100, gastos S/270 | Resultado mensual S/730 |
-| EC-09 | Anular gasto | Se conserva fila; no cuenta en el total |
-| EC-10 | Abrir BD v1 con registros y migrar a v2 | 4 tablas conservadas + 6 nuevas; garantía pactada retrocargada |
-
-## Pruebas unitarias (sin emulador)
+## 1. Pruebas unitarias locales
 
 ```bash
 ./gradlew testDebugUnitTest
 ```
 
-Se incluyen casos para `CalculosCobros` (distribución FIFO, saldo a favor, estados, resultado), utilidades de fechas/dinero y reglas iniciales.
+Archivos observados:
+- `CalculosCobrosTest.kt`
+- `CalculosEconomicosAdicionalTest.kt`
+- `DineroUtilsTest.kt`
+- `PeriodosUtilsTest.kt`
+- `ReglasContratoTest.kt`
 
-## Pruebas instrumentadas
+Comprobar salida Gradle y reportes generados; registrar tests aprobados/fallidos/saltados.
+
+## 2. Pruebas instrumentadas
 
 ```bash
 ./gradlew connectedDebugAndroidTest
 ```
 
-Se incluyen casos instrumentados básicos de Room y repositorios. Antes de aprobar entrega, añadir una prueba de migración formal de `MigrationTestHelper` y ejecutar en **API 24** y otra versión superior.
+Archivos observados:
+- `EconomiaRegresionTest.kt`
+- `InterfazBasicaTest.kt`
+- `MigracionV1aV3Test.kt`
+- `PropiedadesArchivoTest.kt`
+- `RentaCuartoDatabaseTest.kt`
+- `ValidacionesNegocioTest.kt`
 
-## Metas no funcionales
+Las pruebas instrumentadas necesitan emulador/teléfono conectado. La existencia de las clases no equivale a ejecución.
 
-- **RNF03:** 10 propiedades, 100 habitaciones, 24 meses; panel ≤2 s en al menos 95 % de 30 aperturas (medir p95).
-- **RNF04/05:** persistencia tras reinicio y funcionamiento en modo avión.
-- **RNF07:** controles principales de ≥48 dp, textos legibles y etiquetas de accesibilidad.
-- **RNF08/09:** importes Long en céntimos y fechas ISO sin errores de zona.
+## 3. Criterios de aceptación del UML
 
-## Registro de evidencia
+| ID | RF | Escenario | Resultado esperado |
+|---|---|---|---|
+| CA01 | RF05 | Registrar contrato válido en habitación libre; repetir con solape. | Primero se registra; el solapamiento se rechaza. |
+| CA02 | RF06 | Registrar fin real válido. | Contrato finaliza, habitación se libera y el historial permanece. |
+| CA03 | RF08 | Generar dos veces mismo periodo. | Una sola renta contrato-periodo. |
+| CA04 | RF09 | Abono parcial y corrección. | FIFO y aplicaciones recalculadas. |
+| CA05 | RF11 | Consultar estado de cuenta. | Base, cargos, abonos, vencimientos y saldo concilian. |
+| CA06 | RF15 | Registrar gasto válido e importe inválido. | Válido visible; inválido no se guarda. |
+| CA07 | RF16 | Incluir abono EFECTIVO y aplicación GARANTIA. | Resultado excluye GARANTIA. |
+| CA08 | RF18 | Liquidar más de lo recibido. | Operación rechazada. |
+| CA09 | RF21 | Modificar cargo con abonos existentes. | Exigible y aplicaciones coherentes. |
+| CA10 | RF01–RF22 | Cerrar/reabrir y ejecutar procesos núcleo offline. | Persistencia y operación sin red. |
 
-| Fecha | Prueba | Dispositivo/API | Responsable | Resultado observado | Evidencia |
-|---|---|---|---|---|---|
-| Por completar | AP-01… | — | — | No ejecutada / Pendiente de registrar | — |
+## 4. Pruebas funcionales manuales
 
-**Regla del equipo:** no marque una prueba como aprobada solo porque existe el archivo `.kt`; adjunte captura del emulador, salida del comando o registro de un dispositivo real.
+| ID | Acción | Resultado esperado |
+|---|---|---|
+| M01 | Crear propiedad, dos habitaciones y reiniciar app. | Datos persisten. |
+| M02 | Registrar habitación con código duplicado en la misma propiedad. | Alta rechazada con mensaje claro. |
+| M03 | Registrar inquilino; buscar por DNI, nombre y teléfono; editar. | Resultado correcto y relaciones conservadas. |
+| M04 | Registrar contrato; intentar uno solapado. | Segundo registro rechazado. |
+| M05 | Finalizar contrato con deuda/garantía y sin ellos. | Fecha real, advertencias e historial coherentes. |
+| M06 | Archivar propiedad con habitaciones y contratos; reactivar. | Datos históricos se conservan; listados activos se filtran bien. |
+| M07 | Generar renta repetida y en límites de fin real. | No hay duplicados ni periodos fuera de regla. |
+| M08 | Abonos parciales, excedentes, corrección y anulación. | FIFO, saldo a favor y trazabilidad correctos. |
+| M09 | Registrar/editar/anular cargo después de un pago. | Exigible y aplicaciones correctos. |
+| M10 | Recibir garantía en partes y liquidar. | Pactado, recibido, devolución y aplicación no se exceden. |
+| M11 | Registrar/editar/anular gasto. | El resumen excluye anulados y concilia. |
+| M12 | Consultar ocupación, deuda, cobros, resultado, estado de cuenta y evolución. | Filtros y totales coinciden con registros fuente. |
+| M13 | Compartir estado de cuenta desde Android. | Chooser nativo comparte texto correcto y sin datos innecesarios. |
+| M14 | Repetir procesos principales en modo avión y reiniciar app. | Sin pérdida de datos ni dependencia de red. |
+| M15 | Instalar/ejecutar en API 24 y otra API superior. | Sin cierres inesperados ni errores de compatibilidad. |
+
+## 5. Escenarios límite obligatorios
+
+- Contratos: mismo día de inicio/fin, contrato futuro, solape parcial, uno contenido dentro de otro, contrato sin fin real, fin real igual al vencimiento.
+- Rentas: primer periodo, febrero, año bisiesto, generación duplicada, periodo previo al primer vencimiento, vencimiento posterior al fin real.
+- Abonos: importe cero/negativo, pago parcial, excedente, tercero pagador, varios periodos, corrección/anulación repetida y error intermedio transaccional.
+- Cargos: importe cero/negativo, tipo vacío, cargo luego de pago, edición/anulación de cargo ya aplicado.
+- Garantía: pacto sin recepción, recepciones parciales, exceder lo pactado, liquidar antes del fin real, devolver/aplicar más de lo recibido, liquidación repetida.
+- Gastos: categorías permitidas, fecha inválida, monto cero/negativo, anulación repetida y mes sin movimientos.
+- Consultas: fecha de corte anterior/igual/posterior a vencimiento, propiedades archivadas, sin habitaciones, sin contratos, saldo negativo y cargo modificado retroactivamente.
+
+## 6. Requisitos no funcionales
+
+Usar `docs/16_TRAZABILIDAD_RNF.md` como matriz principal. Como mínimo:
+- RNF01: API 24 y otra superior.
+- RNF02/RNF03: dispositivo de 3 GB y 720×1280; 10 propiedades, 100 habitaciones, 24 meses y 30 aperturas; medir mediana, p95 y máximo.
+- RNF04/RNF05: persistencia y modo avión.
+- RNF06/RNF07: cinco interacciones principales para abono; controles 48×48 dp; texto 16 sp y lectores de pantalla.
+- RNF08/RNF09: dinero Long en céntimos y fechas ISO en API 24/25.
+- RNF11/RNF12: duplicados/solapes y atomicidad.
+- RNF13: pruebas en al menos dos dispositivos/configuraciones.
+
+## 7. Registro de evidencias
+
+| Fecha | ID | Dispositivo/API | Build/commit | Entrada | Resultado esperado | Resultado observado | Evidencia | Responsable |
+|---|---|---|---|---|---|---|---|---|
+| Pendiente | — | — | — | — | — | No ejecutado | — | Por asignar |
+
+No marcar `Aprobado` sin log/captura/resultados exportados. Si falla, registrar incidencia, commit correctivo y repetir el caso y su regresión.

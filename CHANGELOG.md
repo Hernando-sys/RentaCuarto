@@ -1,62 +1,42 @@
-## [1.0.0] — Código de entrega académica (pendiente QA Android)
-
-- Room v3: archivado/reactivación de propiedades sin borrar historiales; migración v2→v3.
-- Búsqueda por teléfono y rango configurable de alertas contractuales.
-- Avisos sobre deuda generada/garantía antes de finalizar un contrato.
-- Informes de seis meses (cobros, gastos, ocupación) y compartir estado de cuenta mediante Intent de Android.
-- Más pruebas unitarias, Room, migración v1→v3 y navegación Compose.
-- Simplificada la configuración de JDK (sin plugin externo Foojay ni daemon JVM fijo), desactivado backup automático.
-- Esta versión requiere que el grupo ejecute todas las pruebas Android y recopile evidencias; no se inventan resultados.
-
 # Historial de cambios
 
-Los cambios describen entregables de código y documentación. No se usan como sustituto de pruebas en dispositivo.
+Los cambios documentan código y documentación; no sustituyen pruebas ejecutadas. Las versiones históricas no deben presentarse como GitHub Releases salvo que exista la publicación correspondiente.
 
-## [0.9.0-beta] — Integración funcional de finanzas (pre-final)
+## [Unreleased] — Consolidación documental
 
-### Agregado
-- Sección Finanzas en la navegación inferior y accesos a cobros/garantía desde contratos.
-- `CobrosViewModel`, `GastosViewModel` y `ConsultasViewModel` conectados a repositorios reales.
-- Pantallas de rentas, cargos, pagos, garantía, gastos e informes, con formularios y mensajes de error.
-- Correcciones y anulaciones lógicas de abonos, cargos y gastos, con recálculo de aplicaciones.
-- Pruebas instrumentadas de regresión económica y una prueba de migración de v1 a v2.
-- Documentos `12_AUDITORIA_USAGES.md`, `13_GUIA_VERSION_0_9.md` y `14_PLAN_QA_BETA.md`.
+- Se incorpora `BACKLOG.md` con 22 historias de usuario y tareas transversales.
+- Se actualiza RF01–RF22 a partir de la redacción del UML vigente y se separan implementación estática y QA.
+- Se incorpora matriz completa RNF01–RNF16 con criterios medibles y evidencia pendiente.
+- Se actualiza arquitectura y modelo de datos para reflejar Compose, ViewModels, repositorios, Room v3 y migraciones 1→2→3.
+- Se corrige el estado documental del módulo Finanzas: hay pantallas y ViewModels; esto no implica pruebas aprobadas.
+- Se archivan guías de v0.9 Beta para evitar que se interpreten como documentación vigente.
+- Se registra la contradicción de respaldo: el manifiesto inspeccionado tiene `allowBackup=true`; por ello no se acredita desactivación del backup.
+- No se modificó código de aplicación ni se ejecutaron pruebas Gradle en este paquete documental.
 
-### Conservado / delimitado
-- Sin cambios de esquema Room: `version=2`, diez Entity y diez DAO.
-- Las recepciones de garantía continúan sin bitácora individual por fecha/medio (limitación UML).
-- No hay servidor, nube ni exportación de informes. Los tests de v0.9 requieren ejecución en Android Studio.
+## [1.0.0] — Código de entrega académica (QA Android pendiente)
 
-## [Sin publicar] — Mantenimiento del repositorio
+- Room v3: archivado/reactivación de propiedades sin borrar relaciones; migración 2→3.
+- Búsqueda por teléfono y umbrales de alerta contractual.
+- Avisos sobre deuda generada/garantía antes de finalizar contrato.
+- Informes de seis meses y compartir estado de cuenta mediante Intent de Android.
+- Pruebas unitarias, instrumentadas, migración v1→v3 y navegación Compose incluidas.
+- **Corrección de registro:** una versión anterior de esta documentación afirmaba que Android backup estaba desactivado. La auditoría del manifiesto encontró `allowBackup=true`; el estado real requiere corrección y prueba.
+- Compilación Android y pruebas en dispositivo pendientes de evidencia.
 
-- Normalizada la identidad Android (`com.rentacuarto`) y el nombre visible del producto.
-- Retiradas del código versionado las plantillas y clases obsoletas de demostración.
-- Añadidas las pruebas de cálculos y Room que estaban preparadas pero no publicadas en `main`.
-- Ajustados `.gitignore` y `.gitattributes` para evitar archivos locales y diferencias de salto de línea.
-- Aún falta verificar la compilación Android, las pruebas y la migración Room en dispositivo.
+## [0.9.0-beta] — Integración funcional de Finanzas
+
+- Sección Finanzas y pantallas de rentas, cargos, pagos, garantías, gastos e informes.
+- ViewModels conectados a repositorios reales.
+- Correcciones/anulaciones lógicas de abonos, cargos y gastos.
+- Pruebas instrumentadas de regresión económica y migración.
+- Documentos beta preservados en `docs/historico/`.
 
 ## [0.4.0] — Integración de datos y documentación
 
-### Agregado
-- Modelo Room v2 con **10 entidades y 10 DAO** según el UML profesional.
-- Migración incremental v1→v2 y retrocarga de garantías **pactadas**, sin asumir recepción.
-- Repositorios de cobros, garantías y gastos; utilitario puro de distribución y estados.
-- Pruebas de lógica de cálculo y documentación profesional con trazabilidad **RF01–RF22**.
-- 18 diagramas extraídos del documento de referencia, archivo UML y guía de integración.
-
-### Ajustado
-- Nombre visible de la app a **RentaCuarto** y textos temporales retirados.
-- Configuración de desarrollo con datos ficticios aislados de Release.
-- Normalización del identificador de aplicación Android.
-
-### Verificación pendiente
-- Compilación Android y validación real de Room v2/migración en emulador.
-- Integración visual de los módulos económicos y pruebas de extremo a extremo.
+- Modelo Room v2 con diez entidades y diez DAO; migración v1→v2.
+- Repositorios económicos, utilidades de cálculo y primeras pruebas.
+- Diagramas extraídos del UML vigente.
 
 ## [0.3.x] — Avance funcional anterior
 
-- Pantallas de Inicio, Propiedades, Habitaciones, Inquilinos y Contratos.
-- CRUD básico, disponibilidad, registro y finalización contractual con base Room v1.
-- Datos ficticios para desarrollo en compilaciones Debug.
-
-> Las fechas y versiones anteriores no se infieren como Releases oficiales de GitHub. Los commits del repositorio son la fuente de cambios publicados.
+- Inicio, Propiedades, Habitaciones, Inquilinos y Contratos con Room v1 y datos ficticios Debug.

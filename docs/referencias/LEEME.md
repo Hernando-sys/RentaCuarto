@@ -1,8 +1,8 @@
 # Fuentes académicas
 
-- **`RentaCuarto_Proyecto_UML_Profesional.docx`**: especificación **vigente**, con 22 requisitos funcionales y 10 tablas persistentes.
+- **`RentaCuarto_Proyecto_UML.docx`**: especificación vigente. Define 22 requisitos funcionales, 18 reglas de negocio, 16 requisitos no funcionales y el modelo de diez entidades.
 - **`Indicaciones_Proyecto_Curso.docx`**: instrucciones generales del curso.
 
-Si en el repositorio remoto se conserva `Documento_de_Diseno_Anterior.md`, corresponde a una **versión anterior** con 23 RF y no debe usarse para declarar el alcance actual. Conservarlo aquí solo como antecedente, no como fuente oficial de la implementación.
+La documentación de implementación se deriva de estas fuentes y del código de la rama inspeccionada. Si hay discrepancia, no se debe reescribir silenciosamente el UML: registrar la diferencia, confirmar la interpretación con el equipo/docente y actualizar la matriz con el acuerdo.
 
-Las 18 figuras de la versión vigente se muestran en [`../diagramas/`](../diagramas/README.md).
+Las 18 figuras extraídas están en `../diagramas/README.md`.

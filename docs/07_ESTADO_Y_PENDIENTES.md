@@ -1,50 +1,59 @@
 # 07 · Estado del proyecto y pendientes técnicos
 
-**Corte técnico:** commit `10fdd162` de `main` (23/11/2026), seguido por mantenimiento del repositorio para normalizar configuración, pruebas y archivos versionados. La capa Room económica está programada; la compilación Android y las pruebas instrumentadas requieren ejecución real del equipo.
+**Corte de auditoría documental:** 10/12/2026. **Referencia inspeccionada:** rama `main`, commit `4b24d39bb2ef5de874287739424819fe137114ce` al momento de la revisión.
 
-## Implementado en la interfaz
+Este documento reemplaza estados de un corte anterior que describían Finanzas como «pendiente de integración visual». La inspección de la rama actual encontró pantallas y conexiones de ViewModel/Repository en ese módulo. La existencia estática no se presenta como QA aprobada.
 
-- Pantallas del flujo **Inicio → Propiedades → Habitaciones → Inquilinos → Contratos → Finalización**.
-- Listados, formularios, ediciones, búsqueda, estado de ocupación actual y avisos de fin pactado próximo.
-- Base Room inicial con contratos y catálogos, pantalla de detalle y navegación básica.
-- Variante Debug con información ficticia, separada de Release por `applicationIdSuffix`.
+## Implementación encontrada
 
-## Preparado en la capa de datos (pendiente de integración visual)
+- Inicio y alertas de fin pactado.
+- CRUD de propiedades y habitaciones, con archivado/reactivación.
+- Registro, búsqueda y edición de inquilinos.
+- Registro, edición, detalle y finalización de contratos.
+- Pantallas de rentas, cargos, abonos, corrección/anulación, garantías, gastos e informes.
+- Estado de cuenta, consulta de deuda, ocupación por fecha y evolución de seis meses.
+- Compartición de texto del estado de cuenta mediante `Intent.ACTION_SEND`.
+- Room con diez entidades, diez DAO y versión 3; migraciones 1→2 y 2→3 declaradas.
+- Pruebas unitarias e instrumentadas presentes.
 
-- Diez entidades, diez DAO, FK/índices y migración Room 1→2.
-- Rentas únicas por contrato y periodo; base histórica.
-- Abonos efectivos, corrección por anulación lógica y nueva fila, distribución a las rentas más antiguas.
-- Cargos por servicio y recálculo de aplicaciones.
-- Depósito pactado, recepción efectiva y liquidación con verificación del recibido.
-- Gastos por propiedad y cálculo del resultado mensual excluyendo aplicaciones internas.
-- Consultas económicas básicas de estado de cuenta cronológico, deuda vencida a una fecha y cobros efectivos; requieren QA histórica y UI.
+## No acreditado
 
-## Pendientes prioritarios
+- `assembleDebug` y `assembleRelease` en entorno limpio.
+- Ejecución de `testDebugUnitTest` y `connectedDebugAndroidTest`.
+- Pruebas en API 24 y una API superior.
+- Funcionamiento de todos los procesos en modo avión.
+- Mediciones p95 de RNF03.
+- Auditoría completa de accesibilidad RNF07.
+- Validación con dos dispositivos/configuraciones RNF13.
+- APK final instalado y probado / GitHub Release.
+- Revisión cruzada de todos los PR y contribución demostrable de los cinco integrantes.
 
-| Prioridad | Trabajo pendiente | Motivo |
-|---|---|---|
-| Alta | Compilar y ejecutar en Android real (SDK/API compatibles) | No existe evidencia reproducible de este paquete |
-| Alta | Probar migración 1→2 con datos existentes y sin eliminarlos | Integridad de datos |
-| Alta | Validar contratos futuros y no solapamiento por intervalos | RF03 / RF05 |
-| Alta | Agregar UI P13–P17 para garantía, renta, abonos, estado de cuenta y cargos | Flujo económico visible |
-| Alta | Completar estado de cuenta cronológico con saldo acumulado | RF11 |
-| Alta | Añadir gastos y resultado mensual en UI | RF15 / RF16 |
-| Media | Historial contractual navegable y búsquedas completas | RF04 / RF07 |
-| Media | Desactivación lógica de propiedades | RF01, preservar historial |
-| Media | Alerta de deuda/garantía al finalizar | RF06 |
-| Media | Consulta por fecha y umbrales editables | RF03, RF12, RF13, RF17 |
-| Media | Auditoría temporal de recepciones/devoluciones de garantía | Trazabilidad financiera |
-| Media | Pruebas de unidad, DAO y E2E sobre dos Android | RNF13 |
-| Media | Compartir constancia y estado de cuenta | RF19 |
-| Baja | Evolución histórica y gráficos comparativos | RF20 / RF22 |
+## Hallazgos confirmados por inspección estática
 
-## Notas de calidad
+| ID | Hallazgo | Impacto | Trabajo relacionado |
+|---|---|---|---|
+| F01 | `InicioScreen.kt` cuenta habitaciones de todas las propiedades cuando el filtro es «Todas», mientras `propiedades` corresponde a propiedades activas. Las habitaciones de propiedades archivadas pueden entrar en el total global. | Métrica de ocupación potencialmente incorrecta. | PBT01 / PB01 / PB12 |
+| F02 | `AndroidManifest.xml` declara `android:allowBackup="true"`; los XML de respaldo no acreditan exclusiones específicas. Documentación previa afirmaba respaldo desactivado. | Exposición potencial de datos personales en backup. | PBT02 / RNF04 / RNF05 |
+| F03 | `RentaCuartoDatabase.kt` define `exportSchema = false`. | No se versionan esquemas JSON para auditoría formal de migraciones. | PBT03 / RNF13 |
+| F04 | `AlertasScreen.kt` filtra contratos próximos al fin pactado con umbrales 7/15/30/60 días; no se ve allí alerta de rentas vencidas. | RF17 solo parcialmente acreditado. | PB17 |
+| F05 | `InformesScreen.kt` comparte el estado de cuenta; no se localizó una acción separada para constancia de abono. | RF19 parcial. | PB19 |
+| F06 | La evolución de seis meses muestra barras de cobros/gastos y texto de resultado; no hay selector de rango en esa sección ni gráfico explícito de resultados comparados. | RF20/RF22 parciales. | PB20/PB22 |
+| F07 | Consultas de deuda usan cargos vigentes actuales y fechas de movimientos; no reconstruyen versiones históricas de cargos editados. | No equivale a auditoría temporal. | PB13/PB20/PBT07 |
+| F08 | Cargos/gastos se editan en el registro actual; los abonos tienen corrección trazable por anulación y nueva fila. | Nivel de historial desigual entre tipos de movimiento. | PBT07 / PB15 / PB21 |
+| F09 | La validación contractual es conservadora cuando hay contrato sin fin real, incluso ante un nuevo inicio futuro. | Limita agenda de contratos futuros no solapados. | PB03 / PB05 |
 
-- El código ejecutable conserva pantallas sin cobros; **no hay interfaz de pagos operativa**.
-- `CalculosCobros.kt` contiene cálculos puros, aptos para pruebas unitarias. Las operaciones transaccionales de Room requieren pruebas instrumentadas.
-- `GarantiaEntity` representa importes acumulados; **no sustituye** una bitácora detallada de cada recepción en fecha/medio.
-- El repositorio no tiene backend ni sincronización de dispositivos. No se debe prometer respaldo por nube.
-- El identificador Android anterior era distinto (`com.rentacuarto.expo`). El nuevo paquete no migra instalaciones Android automáticamente.
-- El documento UML previo de otra rama incluye 23 RF; este repositorio usa **22 RF** del documento `RentaCuarto_Proyecto_UML_Profesional.docx` como única fuente actual.
+## Contradicciones documentales corregidas en este paquete
 
-**Antes de marcar como validado:** guardar comando, dispositivo/API, fecha, entrada de prueba, resultado esperado y observado, captura/log y responsable. Plantilla en [Pruebas](08_GUIA_DE_PRUEBAS.md).
+- README declaraba Grupo 10 al inicio y Grupo 6 en la sección de equipo. El README actualizado omite un número no confirmado; la asignación del equipo queda en su documento específico.
+- La matriz RF y el estado antiguo decían que varias pantallas financieras no existían, aunque hay `CobrosScreen`, `GarantiasScreen`, `GastosScreen`, `InformesScreen` y `EconomiaViewModels.kt`.
+- `docs/04` y `docs/09` describían Room v2; el código está en v3.
+- La guía final afirmaba backup desactivado; el manifiesto observado conserva `allowBackup=true`.
+- La documentación antigua describía RF19/RF20 como sin pantalla; ahora se clasifican por la implementación real y sus brechas.
+
+## Pendientes priorizados
+
+1. P0: definir y corregir política de respaldo Android; corregir resumen global de ocupación; compilar y ejecutar las pruebas.
+2. P1: habilitar exportación de esquema Room; validar RF03/RF05, deuda histórica, alerta de obligaciones vencidas, desglose económico, constancia de abono y gráficos; medir RNF03 y revisar RNF07/RNF13.
+3. P2: consolidar CI, contribuciones, herramientas y artefactos de gestión; preparar Release únicamente después de QA.
+
+El detalle accionable está en `BACKLOG.md`; los estados por requisito están en RF/RNF.

@@ -1,22 +1,43 @@
 # Documentación de RentaCuarto
 
-La especificación describe el **producto objetivo**. Los documentos de implementación indican qué hay actualmente en el código. No son intercambiables.
+La especificación académica define el producto objetivo; las matrices de trazabilidad contrastan ese objetivo con código y pruebas. No son intercambiables.
 
-| Lectura | Para qué sirve |
-|---|---|
-| [01 · Descripción y alcance](01_DESCRIPCION_Y_ALCANCE.md) | Problema, actores, objetivos y visión |
-| [02 · Instalación](02_INSTALACION.md) | Requisitos, IDE, Gradle, depuración y comandos |
-| [03 · Arquitectura](03_ARQUITECTURA.md) | MVVM, flujo de operaciones y responsabilidades |
-| [04 · Modelo de datos](04_MODELO_DE_DATOS.md) | 10 entidades, FK, DAO, migración y decisiones |
-| [05 · Reglas del negocio](05_REGLAS_DE_NEGOCIO.md) | RN01–RN18, fórmulas y validaciones |
-| [06 · Trazabilidad funcional](06_TRAZABILIDAD_RF.md) | RF01–RF22, ubicación y cobertura real |
-| [07 · Estado y pendientes](07_ESTADO_Y_PENDIENTES.md) | Funciones actuales, faltantes y advertencias |
-| [08 · Pruebas](08_GUIA_DE_PRUEBAS.md) | Cómo validar Room y flujos; registro de evidencias |
-| [09 · Guía para desarrolladores](09_GUIA_DESARROLLADORES.md) | Carpetas, añadir funciones y convenciones |
-| [10 · Hoja de ruta](10_HOJA_DE_RUTA.md) | Próximas entregas organizadas por dependencias |
-| [11 · Equipo y gestión](11_EQUIPO_Y_GESTION.md) | Responsables, flujo Git y revisión cruzada |
-| [Diagramas UML](diagramas/README.md) | 18 figuras extraídas del documento base |
-| [Documento UML oficial](referencias/RentaCuarto_Proyecto_UML_Profesional.docx) | Fuente de especificación de 39 páginas |
-| [Indicaciones académicas](referencias/Indicaciones_Proyecto_Curso.docx) | Reglas del curso y estructura solicitada |
+## Lectura recomendada
 
-Documentos complementarios en la raíz: [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`CHANGELOG.md`](../CHANGELOG.md), [`SECURITY.md`](../SECURITY.md).
+| Orden | Documento | Propósito |
+|---|---|---|
+| 1 | [`../README.md`](../README.md) | Presentación, estado real y ejecución rápida. |
+| 2 | [`../BACKLOG.md`](../BACKLOG.md) | Product Backlog: 22 historias y tareas transversales. |
+| 3 | [`01_DESCRIPCION_Y_ALCANCE.md`](01_DESCRIPCION_Y_ALCANCE.md) | Problema, actor, objetivos, alcance y límites. |
+| 4 | [`02_INSTALACION.md`](02_INSTALACION.md) | Entorno, instalación, variantes y comandos. |
+| 5 | [`03_ARQUITECTURA.md`](03_ARQUITECTURA.md) | Arquitectura realmente implementada. |
+| 6 | [`04_MODELO_DE_DATOS.md`](04_MODELO_DE_DATOS.md) | Diez entidades, relaciones y migraciones Room v1→v3. |
+| 7 | [`05_REGLAS_DE_NEGOCIO.md`](05_REGLAS_DE_NEGOCIO.md) | RN01–RN18 y CA01–CA10. |
+| 8 | [`06_TRAZABILIDAD_RF.md`](06_TRAZABILIDAD_RF.md) | Texto fuente y estado de RF01–RF22. |
+| 9 | [`16_TRAZABILIDAD_RNF.md`](16_TRAZABILIDAD_RNF.md) | Texto fuente y medición RNF01–RNF16. |
+| 10 | [`07_ESTADO_Y_PENDIENTES.md`](07_ESTADO_Y_PENDIENTES.md) | Hallazgos y estado de la rama inspeccionada. |
+| 11 | [`08_GUIA_DE_PRUEBAS.md`](08_GUIA_DE_PRUEBAS.md) | Tests, CA, manuales y escenarios límite. |
+| 12 | [`09_GUIA_DESARROLLADORES.md`](09_GUIA_DESARROLLADORES.md) | Flujo de código, migraciones y contribución. |
+| 13 | [`10_HOJA_DE_RUTA.md`](10_HOJA_DE_RUTA.md) | Fases y dependencias; el detalle está en backlog. |
+| 14 | [`11_EQUIPO_Y_GESTION.md`](11_EQUIPO_Y_GESTION.md) | Responsabilidades planificadas y evidencia de aportes. |
+| 15 | [`12_AUDITORIA_USAGES.md`](12_AUDITORIA_USAGES.md) | Procedimiento de referencias y código sin uso. |
+| 16 | [`17_AUDITORIA_INTEGRAL.md`](17_AUDITORIA_INTEGRAL.md) | Diagnóstico estático y hallazgos confirmados. |
+| 17 | [`15_ENTREGA_FINAL_Y_VALIDACION.md`](15_ENTREGA_FINAL_Y_VALIDACION.md) | Procedimiento de entrega y registro QA. |
+
+## Fuentes académicas y diagramas
+
+- [Documento UML vigente](referencias/RentaCuarto_Proyecto_UML.docx): especificación de 22 RF, 18 reglas, 16 RNF y modelo de datos.
+- [Indicaciones del curso](referencias/Indicaciones_Proyecto_Curso.docx): instrucciones generales.
+- [Índice de 18 figuras UML](diagramas/README.md): son modelos objetivo, no evidencia de ejecución.
+
+## Documentos históricos
+
+Las guías de v0.9 Beta y pruebas beta se conservan en [`historico/`](historico/README.md). No son fuente vigente para estados de la aplicación ni sustituyen el plan QA actual.
+
+## Documentos raíz complementarios
+
+- [`CONTEXT.md`](../CONTEXT.md): glosario del dominio.
+- [`CONTRIBUTING.md`](../CONTRIBUTING.md): normas de contribución.
+- [`SECURITY.md`](../SECURITY.md): tratamiento de datos personales y respaldos.
+- [`CHANGELOG.md`](../CHANGELOG.md): registro de cambios.
+- [`INSTRUCCIONES_ENTREGA.md`](../INSTRUCCIONES_ENTREGA.md): checklist breve de entrega.

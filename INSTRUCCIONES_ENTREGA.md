@@ -1,15 +1,18 @@
-# RentaCuarto 1.0.0 — Leer antes de entregar
+# RentaCuarto 1.0.0 — instrucciones de entrega
 
-1. Abrir `RentaCuarto/` como proyecto, sincronizar Gradle.
-2. Ejecutar `assembleDebug`, `testDebugUnitTest` y `connectedDebugAndroidTest` con emulador.
-3. Revisar `docs/15_ENTREGA_FINAL_Y_VALIDACION.md` y ejecutar M01–M14. Registrar evidencias.
-4. Entregar el código, UML, documentación y APK generado **solo después de pasar las pruebas reales**.
-5. Para GitHub, integrar mediante una rama y Pull Request; no copiar `.git` ni sobrescribir `main` sin revisión.
+1. Abrir el proyecto en Android Studio y sincronizar Gradle.
+2. Ejecutar `assembleDebug`, `testDebugUnitTest`, `connectedDebugAndroidTest` y `assembleRelease`.
+3. Ejecutar CA01–CA10 y M01–M15 de `docs/08_GUIA_DE_PRUEBAS.md`.
+4. Medir RNF01–RNF16 según `docs/16_TRAZABILIDAD_RNF.md`; registrar dispositivos, datos y resultados.
+5. Resolver el hallazgo de backup en `SECURITY.md` antes de usar datos personales reales.
+6. Generar APK Release y probarlo en instalación limpia solo después de pasar QA.
+7. Crear tag y GitHub Release con notas y evidencias después de validar.
 
-## Cambios de versión
+No entregar la aplicación como «QA aprobada» basándose únicamente en que existan archivos de tests o comandos de ejecución.
 
-- v1.0.0 en `app/build.gradle.kts` (`versionCode=3`).
-- Room v3: agrega `propiedades.activa` (archivo y reactivación sin borrado) con migración 2→3.
-- Compartir estado de cuenta por `Intent.ACTION_SEND`, panel histórico de seis meses con indicadores Compose.
-- Búsqueda por teléfono, alertas con umbral 7/15/30/60 días y advertencias de cierre.
-- Pruebas adicionales de Android, Room y cálculos unitarios.
+## Referencias de versión observadas
+
+- `app/build.gradle.kts`: `versionCode=3`, `versionName=1.0.0`, `minSdk=24`, `compileSdk=37`, `targetSdk=37`.
+- Room: versión 3, migraciones 1→2 y 2→3.
+- Debug usa `com.rentacuarto.debug`; Release usa `com.rentacuarto`.
+- El manifiesto actual declara `allowBackup=true`; corregirlo y documentar el resultado antes de afirmar backup desactivado.
