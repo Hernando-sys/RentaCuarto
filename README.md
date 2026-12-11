@@ -15,13 +15,13 @@ La versión inspeccionada contiene los módulos de Inicio, Alertas, Propiedades,
 ## Estado de calidad conocido
 
 - Código Android en Kotlin, Jetpack Compose y Material 3.
-- Room/SQLite, diez entidades, diez DAO y esquema Room versión 3.
-- Migraciones incrementales declaradas: 1→2 y 2→3.
+- Room/SQLite, diez entidades, diez DAO y esquema Room versión 4.
+- Migraciones incrementales declaradas: 1→2, 2→3 y 3→4. `exportSchema=true` y KSP configurado; falta generar los JSON de esquema mediante Gradle.
 - Reglas de negocio centralizadas principalmente en repositorios y utilidades.
 - Pruebas unitarias e instrumentadas incluidas en el repositorio.
 - **No se encontró evidencia de ejecución completa de `assembleDebug`, `assembleRelease`, pruebas unitarias y pruebas instrumentadas en un entorno Android.**
-- **La configuración de respaldo requiere corrección:** el manifiesto inspeccionado declara `android:allowBackup="true"`; no debe afirmarse que el respaldo está desactivado hasta corregir y probar esa configuración.
-- La matriz de RF y varios documentos anteriores estaban desactualizados. La trazabilidad vigente se define en `docs/06_TRAZABILIDAD_RF.md` y `docs/16_TRAZABILIDAD_RNF.md`.
+- **La política de respaldo se cambió:** `android:allowBackup="false"` y las reglas XML excluyen los datos de la app en backup en nube y transferencia directa entre dispositivos. Esto desactiva la restauración automática del sistema; todavía falta probarlo en Android.
+- La trazabilidad vigente se define en `docs/06_TRAZABILIDAD_RF.md` y `docs/16_TRAZABILIDAD_RNF.md`. Los flujos RF tienen código encontrado, pero no se consideran aceptados hasta ejecutar sus pruebas.
 
 ## Inicio rápido
 
@@ -84,7 +84,11 @@ Comienza por [`docs/INDICE.md`](docs/INDICE.md). Documentos de referencia:
 
 ## Privacidad
 
-Usa datos ficticios en demos, capturas, issues y pruebas. No publiques bases SQLite ni DNI, teléfonos o direcciones reales. La configuración de respaldo de Android debe corregirse y validarse antes de usar la aplicación con datos reales; consulta [`SECURITY.md`](SECURITY.md).
+Usa datos ficticios en demos, capturas, issues y pruebas. No publiques bases SQLite ni DNI, teléfonos o direcciones reales. La política actual desactiva Auto Backup y Device Transfer de Android; por ello los datos locales no se restauran automáticamente al reinstalar o cambiar de dispositivo. La validación en dispositivos y cualquier mecanismo de exportación explícita siguen pendientes. Consulta [`SECURITY.md`](SECURITY.md).
+
+## Estado de las correcciones
+
+El paquete incorpora correcciones para ocupación global, respaldo, cierre contractual, garantías, fechas futuras de abono, devoluciones y consistencia FIFO; además completa alertas, constancias individuales y consultas/gráficos por rango. La auditoría detalla las limitaciones históricas del modelo y las pruebas aún no ejecutadas en [`docs/07_ESTADO_Y_PENDIENTES.md`](docs/07_ESTADO_Y_PENDIENTES.md).
 
 ## Equipo
 

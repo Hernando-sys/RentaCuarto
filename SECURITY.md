@@ -1,30 +1,25 @@
 # Seguridad y datos personales
 
-RentaCuarto es una aplicación local que puede almacenar nombres, DNI, teléfonos, direcciones y movimientos económicos de inquilinos. No publiques datos reales ni archivos de base SQLite.
+RentaCuarto almacena localmente nombres, DNI, teléfonos, direcciones y movimientos económicos. No publiques datos reales ni archivos SQLite en issues, capturas, artefactos o repositorios.
 
-## Reglas de repositorio
+## Reglas del repositorio
 
 - No incluir `.db`, `.sqlite`, `.jks`, `.keystore`, `local.properties`, claves API, tokens ni secretos.
-- Usar exclusivamente datos ficticios en capturas, informes e incidencias; difuminar datos reales si aparecen accidentalmente.
+- Usar datos ficticios en capturas, informes e incidencias; difuminar datos reales si aparecen accidentalmente.
 - Revisar historial Git, no solo archivos actuales, antes de afirmar que no hay secretos.
-- La variante Debug puede insertar datos ficticios; comprobar que no se incluyan en Release.
+- Los datos ficticios están en `app/src/debug/`; verificar que no se compilen en Release.
 
-## Respaldo Android: hallazgo abierto
+## Política de respaldo Android aplicada
 
-El `app/src/main/AndroidManifest.xml` inspeccionado declara:
+`app/src/main/AndroidManifest.xml` declara `android:allowBackup="false"`. `backup_rules.xml` y `data_extraction_rules.xml` excluyen los dominios `root`, `file`, `database`, `sharedpref`, `external` y los dominios de almacenamiento protegido del dispositivo; las reglas cubren cloud backup y device-transfer. No se configura cross-platform transfer porque el proyecto no incluye una app iOS ni dispone de bundleId/teamId de destino para la configuración exigida por Android.
 
-```xml
-android:allowBackup="true"
-```
+Esta decisión prioriza la privacidad de los datos personales y financieros. **Consecuencia:** Android no realizará backup/restauración automática de esos datos; una reinstalación o migración de dispositivo puede perder la base local. La aplicación no incorpora actualmente exportación/importación explícita. El comportamiento de Auto Backup y Device Transfer debe verificarse en dispositivos/emuladores antes de usar datos reales.
 
-El manifiesto también referencia `@xml/backup_rules` y `@xml/data_extraction_rules`. Los archivos deben revisarse y probarse; no se debe afirmar que el respaldo está desactivado mientras `allowBackup` sea `true`.
-
-Antes de usar datos reales, el equipo debe acordar una política: deshabilitar Auto Backup si no forma parte del producto, o definir exclusiones explícitas y probarlas en las versiones Android relevantes. La decisión debe actualizar manifest, reglas XML, guía de instalación, README y QA en una sola tarea.
-
-## Limitaciones de seguridad
+## Limitaciones conocidas
 
 - No hay autenticación ni aislamiento multiusuario; el alcance es un operador local.
-- No hay sincronización ni cifrado de aplicación documentado en el alcance actual.
-- La protección del dispositivo, bloqueo de pantalla, backups del sistema y acceso físico deben considerarse antes de un uso productivo.
+- No hay sincronización remota ni cifrado de aplicación documentado en el alcance actual.
+- La protección del dispositivo, el bloqueo de pantalla y el acceso físico siguen siendo responsabilidad del entorno operativo.
+- Las constancias compartidas contienen información del abono; confirmar el destinatario en el chooser del sistema antes de compartir.
 
-La aplicación no debe presentarse como preparada para datos productivos hasta cerrar la política de respaldo y las pruebas de privacidad.
+La app no se considera lista para datos productivos hasta completar QA de privacidad, migraciones, compatibilidad y seguridad del dispositivo.

@@ -66,11 +66,17 @@ class EconomiaRegresionTest {
     @Test fun garantiaPactadaNoEsCobroYLiquidacionRespetaMontoRecibido() = runBlocking {
         val (propiedad, c) = crearContrato()
         val cobros = CobrosRepository(bd)
-        cobros.generarRenta(c,"2026-01")
+        val rentaId = cobros.generarRenta(c,"2026-01").toInt()
+        val cargoId = cobros.registrarCargo(rentaId, "Agua", "Cargo inicial", 3000).toInt()
         assertEquals(0L,bd.garantiaDao().buscarPorContrato(c)!!.recibidoCent)
         cobros.registrarRecepcionGarantia(c,30000)
         ContratosRepository(bd).finalizar(c,"2026-02-20")
         cobros.liquidarGarantia(c,10000,20000)
+        try {
+            cobros.editarCargo(cargoId, "Agua", "Edición posterior", 6000)
+            fail("No se deben reescribir cargos después de liquidar la garantía")
+        } catch (_: IllegalArgumentException) { }
+        assertEquals(3000L, bd.cargoServicioDao().buscarPorId(cargoId)!!.montoCent)
         val garantia = bd.garantiaDao().buscarPorContrato(c)!!
         assertEquals(30000L,garantia.recibidoCent)
         assertEquals(10000L,garantia.devueltoCent)
@@ -87,6 +93,54 @@ class EconomiaRegresionTest {
         assertTrue(bd.aplicacionAbonoDao().listarContratoAhora(c).isEmpty())
         cobros.generarRenta(c,"2026-01")
         assertEquals(20000L,bd.aplicacionAbonoDao().listarContratoAhora(c).sumOf { it.montoCent })
+    }
+
+
+
+    @Test fun devolucionReduceElAbonoDisponibleYSumaDeudaSinImportesNegativos() = runBlocking {
+        val (propiedad, c) = crearContrato()
+        val cobros = CobrosRepository(bd)
+        cobros.generarRenta(c, "2026-01")
+        val abono = cobros.registrarAbono(c, "2026-01-11", 50000, "YAPE")
+        cobros.registrarDevolucion(abono.toInt(), "2026-01-12", 10000, "TRANSFERENCIA")
+
+        val aplicaciones = bd.aplicacionAbonoDao().listarContratoAhora(c)
+        assertEquals(40000L, aplicaciones.sumOf { it.montoCent })
+        val devolucion = bd.abonoDao().devolucionesPorAbono(abono.toInt()).single()
+        assertEquals("DEVOLUCION", devolucion.origen)
+        assertEquals(abono.toInt(), devolucion.abonoReferenciaId)
+        assertEquals(10000L, devolucion.montoCent)
+        assertEquals(10000L, ConsultasRepository(bd).deudasVencidas("2026-01-20", propiedad)
+            .single { it.contratoId == c }.saldoVencidoCent)
+        val resultadoMes = GastosRepository(bd).resultadoMensual(propiedad, "2026-01")
+        assertEquals(50000L, resultadoMes.abonosEfectivosCent)
+        assertEquals(10000L, resultadoMes.devolucionesCent)
+        assertEquals(40000L, resultadoMes.resultadoCent)
+        val estado = ConsultasRepository(bd).estadoCuenta(c)
+        assertEquals(10000L, estado.last().saldoAcumuladoCent)
+
+        try {
+            cobros.registrarDevolucion(abono.toInt(), "2026-01-13", 41000, "EFECTIVO")
+            fail("La devolución acumulada no debe superar el cobro original")
+        } catch (_: IllegalArgumentException) { }
+        assertEquals(1, bd.abonoDao().devolucionesPorAbono(abono.toInt()).size)
+    }
+
+    @Test fun cerrarContratoAnulaRentasPosterioresYRedistribuyeAbonos() = runBlocking {
+        val (_, c) = crearContrato()
+        val cobros = CobrosRepository(bd)
+        cobros.generarRenta(c, "2026-01")
+        val rentaFutura = cobros.generarRenta(c, "2026-02").toInt()
+        cobros.registrarAbono(c, "2026-01-11", 60000, "YAPE")
+
+        ContratosRepository(bd).finalizar(c, "2026-01-15")
+
+        assertTrue(bd.rentaDao().buscarPorId(rentaFutura)!!.anulada)
+        val aplicaciones = bd.aplicacionAbonoDao().listarContratoAhora(c)
+        assertEquals(50000L, aplicaciones.sumOf { it.montoCent })
+        assertEquals(setOf("2026-01"), aplicaciones.mapNotNull { app ->
+            bd.rentaDao().buscarPorId(app.rentaId)?.periodo
+        }.toSet())
     }
 
     @Test fun consultasCalculanOcupacionDeudaYEstadoCuenta() = runBlocking {

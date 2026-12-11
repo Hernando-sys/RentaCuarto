@@ -35,14 +35,23 @@ fun InicioScreen(
 ) {
     val propiedades by propiedadesVM.propiedades.collectAsState()
     val habitaciones by habitacionesVM.habitaciones.collectAsState()
-    val ocupadasIds by habitacionesVM.idsOcupadas.collectAsState()
     val contratos by contratosVM.contratos.collectAsState()
     var nombrePropiedad by remember { mutableStateOf("Todas las propiedades") }
+    val hoy = FechaUtils.hoy()
+    val ocupadasFlow = remember(hoy) { habitacionesVM.idsOcupadasEn(hoy) }
+    val ocupadasIds by ocupadasFlow.collectAsState(initial = emptyList())
     val idPropiedad = propiedades.find { it.nombre == nombrePropiedad }?.id
-    val visibles = habitaciones.filter { idPropiedad == null || it.propiedadId == idPropiedad }
+    val propiedadesActivasIds = propiedades.map { it.id }.toSet()
+    val visibles = habitaciones.filter {
+        it.propiedadId in propiedadesActivasIds && (idPropiedad == null || it.propiedadId == idPropiedad)
+    }
+    val idsHabitacionesVisibles = visibles.map { it.id }.toSet()
     val ocupadas = visibles.count { it.id in ocupadasIds }
     val libres = visibles.size - ocupadas
-    val vigentes = contratos.count { it.fechaFinReal == null && it.fechaInicio <= FechaUtils.hoy() }
+    val vigentes = contratos.count {
+        it.habitacionId in idsHabitacionesVisibles && it.fechaInicio <= hoy &&
+            (it.fechaFinReal == null || it.fechaFinReal > hoy)
+    }
     val total = visibles.size
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())

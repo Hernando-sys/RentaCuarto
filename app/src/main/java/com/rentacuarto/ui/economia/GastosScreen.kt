@@ -61,6 +61,7 @@ fun GastosScreen(vm: GastosViewModel, propiedadesVM: PropiedadesViewModel) {
             if (resultado?.propiedadId == propiedadId && resultado?.periodo == periodo) {
                 val r = resultado!!
                 Text("Cobros efectivos: ${soles(r.abonosEfectivosCent)}")
+                Text("Devoluciones: ${soles(r.devolucionesCent)}")
                 Text("Gastos: ${soles(r.gastosCent)}")
                 Text("Resultado operativo: ${soles(r.resultadoCent)}",
                     style = MaterialTheme.typography.titleMedium)

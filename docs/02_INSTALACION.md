@@ -56,6 +56,6 @@ Las pruebas instrumentadas requieren dispositivo/emulador detectado por `adb dev
 
 ## Datos y privacidad
 
-Usa datos ficticios para QA y capturas. La configuración actual inspeccionada declara `allowBackup="true"`; por tanto, no se debe afirmar que el respaldo automático está desactivado. La política debe corregirse conforme a `SECURITY.md` antes de introducir datos personales reales.
+Usa datos ficticios para QA y capturas. La configuración actual declara `allowBackup="false"` y las reglas legacy/Android 12+ excluyen los datos locales de backup y transferencia directa de dispositivo. Esto evita la restauración automática; no hay exportación/importación explícita en esta versión. Verifica el comportamiento real en Android antes de manejar datos reales y consulta `SECURITY.md`.
 
 Registra la compilación y los resultados Android en `docs/08_GUIA_DE_PRUEBAS.md`.

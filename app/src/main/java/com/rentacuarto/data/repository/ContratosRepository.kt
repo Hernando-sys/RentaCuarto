@@ -26,7 +26,10 @@ class ContratosRepository(private val database: RentaCuartoDatabase) {
             val inicio = FechaUtils.leer(contrato.fechaInicio, "La fecha de inicio")
             require(!fechaFin.isBefore(inicio)) { "La fecha de fin no puede ser anterior al inicio." }
             require(!fechaFin.isAfter(java.time.LocalDate.now())) { "La fecha de fin real no puede ser futura." }
+            // RN06: conservar la renta como antecedente, pero excluir obligaciones con vencimiento posterior.
+            database.rentaDao().anularPosterioresAlFinReal(id, fechaFin.toString())
             contratoDao.finalizar(id, fechaFin.toString())
+            ReconciliadorCobros.redistribuir(database, id)
         }
     }
 

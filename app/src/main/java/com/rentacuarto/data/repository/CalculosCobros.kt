@@ -43,6 +43,9 @@ object CalculosCobros {
     fun saldoContrato(exigibleCent: Long, abonosImputablesCent: Long): Long =
         Math.subtractExact(exigibleCent, abonosImputablesCent)
 
-    fun resultadoOperativo(efectivoCent: Long, gastosCent: Long): Long =
-        Math.subtractExact(efectivoCent, gastosCent)
+    /** El resultado mensual descuenta devoluciones del mes y gastos; garantía interna no entra como cobro. */
+    fun resultadoOperativo(efectivoCent: Long, gastosCent: Long, devolucionesCent: Long = 0L): Long {
+        require(efectivoCent >= 0L && gastosCent >= 0L && devolucionesCent >= 0L)
+        return Math.subtractExact(Math.subtractExact(efectivoCent, devolucionesCent), gastosCent)
+    }
 }

@@ -22,6 +22,9 @@ class HabitacionesViewModel(private val repository: PropiedadesRepository) : Vie
     fun listarPorPropiedad(propiedadId: Int): Flow<List<HabitacionEntity>> =
         repository.listarHabitacionesPorPropiedad(propiedadId)
 
+    /** Identificadores ocupados en la fecha elegida, no únicamente en la fecha actual. */
+    fun idsOcupadasEn(fechaIso: String): Flow<List<Int>> = repository.habitacionesOcupadas(fechaIso)
+
     fun listarPorId(id: Int): Flow<List<HabitacionEntity>> = repository.listarHabitacionPorId(id)
 
     fun guardar(id: Int, propiedadId: Int, codigo: String, descripcion: String,

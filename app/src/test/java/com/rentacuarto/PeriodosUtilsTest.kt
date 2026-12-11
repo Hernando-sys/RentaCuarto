@@ -15,4 +15,14 @@ class PeriodosUtilsTest {
     }
     @Test(expected=java.time.format.DateTimeParseException::class)
     fun rechazaPeriodoMalFormado() { PeriodosUtils.ultimosSeis("diciembre") }
+
+    @Test fun rangoEsInclusivoYOrdenado() {
+        assertEquals(listOf("2025-12", "2026-01", "2026-02"),
+            PeriodosUtils.rango("2025-12", "2026-02"))
+    }
+
+    @Test(expected=IllegalArgumentException::class)
+    fun rangoRechazaFinAnteriorAlInicio() {
+        PeriodosUtils.rango("2026-03", "2026-02")
+    }
 }

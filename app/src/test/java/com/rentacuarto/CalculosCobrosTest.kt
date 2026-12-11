@@ -31,9 +31,10 @@ class CalculosCobrosTest {
         assertEquals("PENDIENTE", CalculosCobros.estadoRenta(50000,10000,"2026-11-10",LocalDate.parse("2026-11-10")))
         assertEquals("VENCIDA", CalculosCobros.estadoRenta(50000,10000,"2026-11-10",LocalDate.parse("2026-11-11")))
     }
-    @Test fun resultadoNoSumaGarantiaInterna() {
-        // El filtrado de origen GARANTIA se realiza en AbonoDao; aquí se valida la fórmula.
+    @Test fun resultadoNoSumaGarantiaInternaNiIgnoraDevoluciones() {
+        // El filtrado de origen GARANTIA se realiza en AbonoDao; las devoluciones reducen el flujo del mes.
         assertEquals(73000L,CalculosCobros.resultadoOperativo(100000L,27000L))
+        assertEquals(63000L,CalculosCobros.resultadoOperativo(100000L,27000L,10000L))
     }
     @Test(expected=IllegalArgumentException::class)
     fun rechazaAplicacionDeImportesNegativos() {

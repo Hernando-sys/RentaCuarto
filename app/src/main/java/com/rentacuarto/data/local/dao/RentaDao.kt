@@ -15,4 +15,6 @@ interface RentaDao {
     suspend fun buscarPeriodo(contratoId: Int, periodo: String): RentaEntity?
     @Query("SELECT * FROM rentas WHERE id=:id LIMIT 1")
     suspend fun buscarPorId(id: Int): RentaEntity?
+    @Query("UPDATE rentas SET anulada=1 WHERE contrato_id=:contratoId AND anulada=0 AND fecha_vencimiento>:fechaFinReal")
+    suspend fun anularPosterioresAlFinReal(contratoId: Int, fechaFinReal: String): Int
 }

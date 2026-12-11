@@ -20,7 +20,7 @@ import com.rentacuarto.data.local.entity.*
         InquilinoEntity::class, ContratoEntity::class, RentaEntity::class,
         CargoServicioEntity::class, AbonoEntity::class, AplicacionAbonoEntity::class,
         GarantiaEntity::class, GastoEntity::class],
-    version = 3, exportSchema = false
+    version = 4, exportSchema = true
 )
 abstract class RentaCuartoDatabase : RoomDatabase() {
     abstract fun propiedadDao(): PropiedadDao
@@ -70,11 +70,57 @@ abstract class RentaCuartoDatabase : RoomDatabase() {
             }
         }
 
+        /** v4: identifica devoluciones de abonos y permite conservar rentas anuladas tras un cierre contractual. */
+        val MIGRACION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `rentas` ADD COLUMN `anulada` INTEGER NOT NULL DEFAULT 0")
+                // Se reconstruyen también las aplicaciones: SQLite no permite eliminar
+                // abonos mientras la tabla hija conserva una FK que los referencia.
+                db.execSQL("""CREATE TABLE `abonos_nueva` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `contrato_id` INTEGER NOT NULL,
+                    `garantia_id` INTEGER,
+                    `abono_referencia_id` INTEGER,
+                    `fecha` TEXT NOT NULL,
+                    `monto_cent` INTEGER NOT NULL,
+                    `medio` TEXT NOT NULL,
+                    `origen` TEXT NOT NULL,
+                    `pagador` TEXT,
+                    `anulado` INTEGER NOT NULL,
+                    FOREIGN KEY(`contrato_id`) REFERENCES `contratos`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                    FOREIGN KEY(`garantia_id`) REFERENCES `garantias`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                    FOREIGN KEY(`abono_referencia_id`) REFERENCES `abonos_nueva`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT
+                )""")
+                db.execSQL("""INSERT INTO `abonos_nueva` (`id`,`contrato_id`,`garantia_id`,`abono_referencia_id`,`fecha`,`monto_cent`,`medio`,`origen`,`pagador`,`anulado`)
+                    SELECT `id`,`contrato_id`,`garantia_id`,NULL,`fecha`,`monto_cent`,`medio`,`origen`,`pagador`,`anulado` FROM `abonos`""")
+                db.execSQL("""CREATE TABLE `aplicaciones_abono_nueva` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `abono_id` INTEGER NOT NULL,
+                    `renta_id` INTEGER NOT NULL,
+                    `monto_cent` INTEGER NOT NULL,
+                    FOREIGN KEY(`abono_id`) REFERENCES `abonos_nueva`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT,
+                    FOREIGN KEY(`renta_id`) REFERENCES `rentas`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT
+                )""")
+                db.execSQL("""INSERT INTO `aplicaciones_abono_nueva` (`id`,`abono_id`,`renta_id`,`monto_cent`)
+                    SELECT `id`,`abono_id`,`renta_id`,`monto_cent` FROM `aplicaciones_abono`""")
+                db.execSQL("DROP TABLE `aplicaciones_abono`")
+                db.execSQL("DROP TABLE `abonos`")
+                db.execSQL("ALTER TABLE `abonos_nueva` RENAME TO `abonos`")
+                db.execSQL("ALTER TABLE `aplicaciones_abono_nueva` RENAME TO `aplicaciones_abono`")
+                db.execSQL("CREATE INDEX `index_abonos_contrato_id` ON `abonos` (`contrato_id`)")
+                db.execSQL("CREATE INDEX `index_abonos_garantia_id` ON `abonos` (`garantia_id`)")
+                db.execSQL("CREATE INDEX `index_abonos_abono_referencia_id` ON `abonos` (`abono_referencia_id`)")
+                db.execSQL("CREATE INDEX `index_aplicaciones_abono_abono_id` ON `aplicaciones_abono` (`abono_id`)")
+                db.execSQL("CREATE INDEX `index_aplicaciones_abono_renta_id` ON `aplicaciones_abono` (`renta_id`)")
+                db.execSQL("CREATE UNIQUE INDEX `index_aplicaciones_abono_abono_id_renta_id` ON `aplicaciones_abono` (`abono_id`, `renta_id`)")
+            }
+        }
+
         fun obtener(contexto: Context): RentaCuartoDatabase =
             instancia ?: synchronized(this) {
                 instancia ?: Room.databaseBuilder(contexto.applicationContext,
                     RentaCuartoDatabase::class.java, "rentacuarto.db")
-                    .addMigrations(MIGRACION_1_2, MIGRACION_2_3)
+                    .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4)
                     .build().also { instancia = it }
             }
     }

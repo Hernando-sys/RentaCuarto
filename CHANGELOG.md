@@ -1,32 +1,33 @@
 # Historial de cambios
 
-Los cambios documentan código y documentación; no sustituyen pruebas ejecutadas. Las versiones históricas no deben presentarse como GitHub Releases salvo que exista la publicación correspondiente.
+Los cambios describen el contenido fuente; no sustituyen pruebas ejecutadas. Ninguna versión se presenta como GitHub Release sin publicación verificable.
 
-## [Unreleased] — Consolidación documental
+## [Unreleased] — Estabilización y completitud funcional sobre ZIP v1.0.0
 
-- Se incorpora `BACKLOG.md` con 22 historias de usuario y tareas transversales.
-- Se actualiza RF01–RF22 a partir de la redacción del UML vigente y se separan implementación estática y QA.
-- Se incorpora matriz completa RNF01–RNF16 con criterios medibles y evidencia pendiente.
-- Se actualiza arquitectura y modelo de datos para reflejar Compose, ViewModels, repositorios, Room v3 y migraciones 1→2→3.
-- Se corrige el estado documental del módulo Finanzas: hay pantallas y ViewModels; esto no implica pruebas aprobadas.
-- Se archivan guías de v0.9 Beta para evitar que se interpreten como documentación vigente.
-- Se registra la contradicción de respaldo: el manifiesto inspeccionado tiene `allowBackup=true`; por ello no se acredita desactivación del backup.
-- No se modificó código de aplicación ni se ejecutaron pruebas Gradle en este paquete documental.
+- Corregido el resumen de ocupación para excluir habitaciones de propiedades archivadas y evaluar contratos en el intervalo vigente.
+- Aplicada política de privacidad Android: `allowBackup=false` y exclusiones de datos locales para backup legacy, cloud y device-transfer.
+- Room actualizado de esquema v3 a v4; migración incremental añade el estado de renta anulada y relación de devolución con el abono original, reconstruyendo la tabla de aplicaciones para preservar claves foráneas.
+- Habilitado `exportSchema=true` y configurado KSP `room.schemaLocation`; los JSON deben generarse al ejecutar Gradle/KSP y no se fabricaron manualmente.
+- El cierre real anula sin borrar rentas con vencimientos posteriores y redistribuye FIFO en transacción.
+- Protegida la garantía liquidada frente a alteraciones posteriores de cargos; se valida que abonos/devoluciones no tengan fecha futura.
+- Añadido registro trazable de devoluciones con referencia al cobro original, límite de importe acumulado y recálculo de aplicaciones.
+- Completa disponibilidad por fecha en el formulario de contrato, alertas de deuda vencida, consultas por fecha/rango, movimientos efectivos/devoluciones/garantía, desglose de gasto, constancia individual y gráfico comparativo de gastos/resultado. El resultado operativo mensual descuenta devoluciones del periodo y gastos a los cobros efectivos brutos.
+- Añadidas pruebas unitarias/instrumentadas de regresión para rangos, migración, disponibilidad, contratos futuros, devoluciones, cierre y garantía.
+- Actualizadas matrices RF/RNF, reglas de negocio, arquitectura, modelo de datos, pruebas, backlog y auditoría.
+- No se ejecutaron Gradle/KSP/JUnit/instrumentadas ni se generó APK porque el entorno no tenía Android SDK y no pudo descargar Gradle; ver `docs/17_AUDITORIA_INTEGRAL.md`.
 
-## [1.0.0] — Código de entrega académica (QA Android pendiente)
+## [1.0.0] — Código de entrega académica
 
-- Room v3: archivado/reactivación de propiedades sin borrar relaciones; migración 2→3.
-- Búsqueda por teléfono y umbrales de alerta contractual.
-- Avisos sobre deuda generada/garantía antes de finalizar contrato.
-- Informes de seis meses y compartir estado de cuenta mediante Intent de Android.
-- Pruebas unitarias, instrumentadas, migración v1→v3 y navegación Compose incluidas.
-- **Corrección de registro:** una versión anterior de esta documentación afirmaba que Android backup estaba desactivado. La auditoría del manifiesto encontró `allowBackup=true`; el estado real requiere corrección y prueba.
-- Compilación Android y pruebas en dispositivo pendientes de evidencia.
+- Kotlin, Jetpack Compose, Material 3, ViewModel y Room/SQLite.
+- Diez entidades y diez DAO con migraciones iniciales v1→v2→v3.
+- Inicio, Propiedades, Habitaciones, Inquilinos, Contratos y Finanzas.
+- Gestión de rentas, cargos, abonos, garantías, gastos e informes.
+- Pruebas unitarias e instrumentadas presentes; compilación y QA Android pendientes de evidencia.
 
 ## [0.9.0-beta] — Integración funcional de Finanzas
 
 - Sección Finanzas y pantallas de rentas, cargos, pagos, garantías, gastos e informes.
-- ViewModels conectados a repositorios reales.
+- ViewModels conectados a repositorios.
 - Correcciones/anulaciones lógicas de abonos, cargos y gastos.
 - Pruebas instrumentadas de regresión económica y migración.
 - Documentos beta preservados en `docs/historico/`.

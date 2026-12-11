@@ -48,7 +48,7 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
             val nueva = rentas.insertar(RentaEntity(contratoId=contratoId,periodo=periodo.toString(),
                 fechaVencimiento=vencimiento.toString(),rentaBaseCent=contrato.rentaMensualCent))
             // Si un abono llegó antes de generar la renta, ahora debe aplicarse.
-            redistribuirDentroDeTransaccion(contratoId)
+            ReconciliadorCobros.redistribuir(bd, contratoId)
             nueva
         }
     }
@@ -58,9 +58,16 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
         bd.withTransaction {
             require(tipo.isNotBlank() && montoCent > 0L) { "Tipo e importe de cargo inválidos." }
             val renta = rentas.buscarPorId(rentaId) ?: error("Renta inexistente.")
+            validarGarantiaSinLiquidar(renta.contratoId)
+            require(!renta.anulada) { "No se agregan cargos a una renta anulada por cierre contractual." }
+            val contrato = contratos.buscarPorId(renta.contratoId) ?: error("Contrato inexistente.")
+            require(contrato.fechaFinReal == null || !LocalDate.parse(renta.fechaVencimiento).isAfter(
+                LocalDate.parse(contrato.fechaFinReal))) {
+                "No se agregan cargos a rentas posteriores al cierre contractual."
+            }
             val id = cargos.insertar(CargoServicioEntity(rentaId=rentaId,
                 tipo=tipo.trim(),descripcion=descripcion.trim(),montoCent=montoCent))
-            redistribuirDentroDeTransaccion(renta.contratoId)
+            ReconciliadorCobros.redistribuir(bd, renta.contratoId)
             id
         }
 
@@ -68,15 +75,23 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
         require(tipo.isNotBlank() && montoCent > 0L) { "Tipo e importe de cargo inválidos." }
         val actual = cargos.buscarPorId(id) ?: error("Cargo inexistente.")
         require(!actual.anulado) { "No se puede editar un cargo anulado." }
+        val renta = rentas.buscarPorId(actual.rentaId) ?: error("Renta inexistente.")
+        require(!renta.anulada) { "No se modifica un cargo de una renta anulada por cierre contractual." }
+        val contratoId = renta.contratoId
+        validarGarantiaSinLiquidar(contratoId)
         cargos.actualizar(actual.copy(tipo=tipo.trim(),descripcion=descripcion.trim(),montoCent=montoCent))
-        redistribuirDentroDeTransaccion(rentas.buscarPorId(actual.rentaId)!!.contratoId)
+        ReconciliadorCobros.redistribuir(bd, contratoId)
     }
 
     suspend fun anularCargo(id: Int) = bd.withTransaction {
         val actual = cargos.buscarPorId(id) ?: error("Cargo inexistente.")
         require(!actual.anulado) { "El cargo ya está anulado." }
+        val renta = rentas.buscarPorId(actual.rentaId) ?: error("Renta inexistente.")
+        require(!renta.anulada) { "No se modifica un cargo de una renta anulada por cierre contractual." }
+        val contratoId = renta.contratoId
+        validarGarantiaSinLiquidar(contratoId)
         cargos.actualizar(actual.copy(anulado=true))
-        redistribuirDentroDeTransaccion(rentas.buscarPorId(actual.rentaId)!!.contratoId)
+        ReconciliadorCobros.redistribuir(bd, contratoId)
     }
 
     suspend fun registrarAbono(contratoId: Int, fechaIso: String, montoCent: Long,
@@ -86,11 +101,11 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
             medio.trim().uppercase() !in setOf("INTERNO", "GARANTIA")) {
             "Importe o medio inválido para un abono efectivo."
         }
-        LocalDate.parse(fechaIso)
+        validarFechaMovimiento(fechaIso)
         val id=abonos.insertar(AbonoEntity(contratoId=contratoId,fecha=fechaIso,
             montoCent=montoCent,medio=medio.trim().uppercase(),origen="EFECTIVO",
             pagador=pagador?.trim()?.ifEmpty { null }))
-        redistribuirDentroDeTransaccion(contratoId)
+        ReconciliadorCobros.redistribuir(bd, contratoId)
         id
     }
 
@@ -101,15 +116,18 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
         require(!previo.anulado && previo.origen=="EFECTIVO") {
             "Solo pueden corregirse abonos efectivos vigentes."
         }
+        require(abonos.devolucionesPorAbono(id).isEmpty()) {
+            "No se corrige un abono que ya tiene devoluciones registradas."
+        }
         require(montoCent > 0L && medio.isNotBlank() &&
             medio.trim().uppercase() !in setOf("INTERNO", "GARANTIA")) {
             "Importe o medio inválido para un abono efectivo."
         }
-        LocalDate.parse(fechaIso)
+        validarFechaMovimiento(fechaIso)
         abonos.actualizar(previo.copy(anulado=true))
         val nuevo=abonos.insertar(previo.copy(id=0,fecha=fechaIso,montoCent=montoCent,
             medio=medio.trim().uppercase(),pagador=pagador?.trim()?.ifEmpty { null },anulado=false))
-        redistribuirDentroDeTransaccion(previo.contratoId)
+        ReconciliadorCobros.redistribuir(bd, previo.contratoId)
         nuevo
     }
 
@@ -118,9 +136,48 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
         require(!actual.anulado && actual.origen=="EFECTIVO") {
             "No se puede anular un movimiento interno o ya anulado."
         }
+        require(abonos.devolucionesPorAbono(id).isEmpty()) {
+            "No se anula un abono que ya tiene devoluciones registradas."
+        }
         abonos.actualizar(actual.copy(anulado=true))
-        redistribuirDentroDeTransaccion(actual.contratoId)
+        ReconciliadorCobros.redistribuir(bd, actual.contratoId)
     }
+
+    /**
+     * Registra una devolución parcial/total de un abono efectivo.
+     * El importe se almacena positivo y se referencia al cobro original.
+     */
+    suspend fun registrarDevolucion(abonoId: Int, fechaIso: String, montoCent: Long, medio: String) =
+        bd.withTransaction {
+            val original = abonos.buscarPorId(abonoId) ?: error("Abono inexistente.")
+            require(!original.anulado && original.origen == "EFECTIVO") {
+                "Solo se puede devolver un abono efectivo vigente."
+            }
+            validarFechaMovimiento(fechaIso)
+            require(!LocalDate.parse(fechaIso).isBefore(LocalDate.parse(original.fecha))) {
+                "La devolución no puede ser anterior al cobro original."
+            }
+            require(montoCent > 0L && medio.isNotBlank() &&
+                medio.trim().uppercase() !in setOf("INTERNO", "GARANTIA", "DEVOLUCION")) {
+                "El importe y medio de devolución son obligatorios y deben corresponder a un medio real."
+            }
+            val devuelto = abonos.devolucionesPorAbono(abonoId).fold(0L) { total, fila ->
+                Math.addExact(total, fila.montoCent)
+            }
+            require(Math.addExact(devuelto, montoCent) <= original.montoCent) {
+                "La devolución acumulada no puede superar el abono original."
+            }
+            abonos.insertar(AbonoEntity(
+                contratoId = original.contratoId,
+                abonoReferenciaId = original.id,
+                fecha = fechaIso,
+                montoCent = montoCent,
+                medio = medio.trim().uppercase(),
+                origen = "DEVOLUCION",
+                pagador = original.pagador
+            ))
+            ReconciliadorCobros.redistribuir(bd, original.contratoId)
+        }
 
     /** Registro de dinero recibido por garantía, distinto a un abono de renta. */
     suspend fun registrarRecepcionGarantia(contratoId: Int, montoCent: Long) = bd.withTransaction {
@@ -148,14 +205,20 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
             "La devolución y aplicación exceden el monto recibido."
         }
         if (aplicarCent>0L) {
-            val rentasContrato=rentas.listarAhora(contratoId)
-            val extras=cargos.listarPorContratoAhora(contratoId).filterNot { it.anulado }
-            val exigible=rentasContrato.fold(0L) { acc,renta -> Math.addExact(acc,renta.rentaBaseCent) }
-            val totalExigible=extras.fold(exigible) { acc,cargo -> Math.addExact(acc,cargo.montoCent) }
-            val pagado=abonos.vigentesPorContrato(contratoId).fold(0L) { acc,abono ->
-                Math.addExact(acc,abono.montoCent)
+            val rentasContrato = rentas.listarAhora(contratoId).filterNot { it.anulada }
+            val rentasActivasIds = rentasContrato.map { it.id }.toSet()
+            val extras = cargos.listarPorContratoAhora(contratoId)
+                .filter { !it.anulado && it.rentaId in rentasActivasIds }
+            val exigible = rentasContrato.fold(0L) { acc, renta -> Math.addExact(acc, renta.rentaBaseCent) }
+            val totalExigible = extras.fold(exigible) { acc, cargo -> Math.addExact(acc, cargo.montoCent) }
+            val pagos = abonos.vigentesPorContrato(contratoId).fold(0L) { acc, abono ->
+                Math.addExact(acc, abono.montoCent)
             }
-            val deudaPendiente=maxOf(0L,Math.subtractExact(totalExigible,pagado))
+            val devoluciones = abonos.devolucionesPorContrato(contratoId).fold(0L) { acc, devolucion ->
+                Math.addExact(acc, devolucion.montoCent)
+            }
+            val pagado = Math.subtractExact(pagos, devoluciones)
+            val deudaPendiente = maxOf(0L, Math.subtractExact(totalExigible, pagado))
             require(aplicarCent <= deudaPendiente) {
                 "No se puede aplicar más garantía que la deuda registrada."
             }
@@ -166,32 +229,20 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
             abonos.insertar(AbonoEntity(contratoId=contratoId,garantiaId=garantia.id,
                 fecha=LocalDate.now().toString(),montoCent=aplicarCent,
                 medio="INTERNO",origen="GARANTIA"))
-            redistribuirDentroDeTransaccion(contratoId)
+            ReconciliadorCobros.redistribuir(bd, contratoId)
         }
     }
 
-    /**
-     * Reparte los abonos cronológicamente a rentas antiguas.
-     * Se invoca dentro de la misma transacción que crea/corrige el movimiento.
-     */
-    private suspend fun redistribuirDentroDeTransaccion(contratoId: Int) {
-        val rentasOrdenadas=rentas.listarAhora(contratoId)
-        val cargosVigentes=cargos.listarPorContratoAhora(contratoId)
-            .filterNot { it.anulado }.groupBy { it.rentaId }
-        val partidas=rentasOrdenadas.map { renta ->
-            val importe=cargosVigentes[renta.id].orEmpty().fold(renta.rentaBaseCent) { acc,cargo ->
-                Math.addExact(acc,cargo.montoCent)
-            }
-            CalculosCobros.RentaPendiente(renta.id,importe,renta.fechaVencimiento)
+    /** Un cargo no puede reescribirse retroactivamente después de disponer de la garantía. */
+    private suspend fun validarGarantiaSinLiquidar(contratoId: Int) {
+        val garantia = garantias.buscarPorContrato(contratoId) ?: return
+        require(garantia.devueltoCent == 0L && garantia.aplicadoCent == 0L && !garantia.cerrado) {
+            "La garantía ya fue liquidada total o parcialmente; no se pueden alterar cargos históricos del contrato."
         }
-        val pagos=abonos.vigentesPorContrato(contratoId).map {
-            CalculosCobros.AbonoDisponible(it.id,it.montoCent)
-        }
-        val nuevas=CalculosCobros.distribuir(partidas,pagos)
-        aplicaciones.limpiarContrato(contratoId)
-        for (aplicacion in nuevas) {
-            aplicaciones.insertar(AplicacionAbonoEntity(abonoId=aplicacion.abonoId,
-                rentaId=aplicacion.rentaId,montoCent=aplicacion.montoCent))
-        }
+    }
+
+    private fun validarFechaMovimiento(fechaIso: String) {
+        val fecha = LocalDate.parse(fechaIso)
+        require(!fecha.isAfter(LocalDate.now())) { "La fecha del movimiento no puede ser futura." }
     }
 }

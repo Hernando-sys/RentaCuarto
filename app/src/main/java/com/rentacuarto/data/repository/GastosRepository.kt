@@ -41,7 +41,7 @@ class GastosRepository(private val bd: RentaCuartoDatabase) {
     }
 
     data class ResultadoMensual(val propiedadId:Int,val periodo:String,
-        val abonosEfectivosCent:Long,val gastosCent:Long,val resultadoCent:Long,
+        val abonosEfectivosCent:Long,val devolucionesCent:Long,val gastosCent:Long,val resultadoCent:Long,
         val gastosPorCategoria:Map<String,Long>)
 
     /** El abono interno con origen GARANTIA no se suma como ingreso. */
@@ -51,12 +51,15 @@ class GastosRepository(private val bd: RentaCuartoDatabase) {
         val desde=mes.atDay(1).toString()
         val hasta=mes.plusMonths(1).atDay(1).toString()
         val efectivo=bd.abonoDao().efectivoPropiedadMes(propiedadId,desde,hasta)
+        val devoluciones=bd.abonoDao().listarMovimientosPropiedadMes(propiedadId,desde,hasta)
+            .filter { it.origen == "DEVOLUCION" }
+            .fold(0L) { acc,item -> Math.addExact(acc,item.montoCent) }
         val gastos=dao.listarVigentesMes(propiedadId,desde,hasta)
         val total=gastos.fold(0L) { acc,gasto -> Math.addExact(acc,gasto.montoCent) }
         val grupos=gastos.groupBy { it.categoria }.mapValues { (_,fila) ->
             fila.fold(0L) { acc,gasto -> Math.addExact(acc,gasto.montoCent) }
         }
-        ResultadoMensual(propiedadId,mes.toString(),efectivo,total,
-            CalculosCobros.resultadoOperativo(efectivo,total),grupos)
+        ResultadoMensual(propiedadId,mes.toString(),efectivo,devoluciones,total,
+            CalculosCobros.resultadoOperativo(efectivo,total,devoluciones),grupos)
     }
 }

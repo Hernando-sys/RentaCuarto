@@ -14,28 +14,28 @@ Este backlog organiza el producto objetivo y las brechas observadas. No es un re
 
 | ID | Historia / requisito | Prioridad UML | Estado estático | QA |
 |---|---|---|---|---|
-| PB01 | Gestionar propiedades (RF01) | Núcleo | Encontrada, revisar resumen de archivadas | Pendiente |
+| PB01 | Gestionar propiedades (RF01) | Núcleo | Encontrada; resumen global corregido para excluir archivadas | Pendiente |
 | PB02 | Gestionar habitaciones (RF02) | Núcleo | Encontrada | Pendiente |
-| PB03 | Consultar disponibilidad puntual (RF03) | Núcleo | Parcial | Pendiente |
+| PB03 | Consultar disponibilidad puntual (RF03) | Núcleo | Encontrada; disponibilidad por fecha en formulario y DAO | Pendiente |
 | PB04 | Gestionar inquilinos (RF04) | Núcleo | Encontrada | Pendiente |
-| PB05 | Registrar contrato (RF05) | Núcleo | Parcial: agenda futura conservadora | Pendiente |
-| PB06 | Finalizar contrato (RF06) | Núcleo | Encontrada, revisar escenarios de cierre | Pendiente |
+| PB05 | Registrar contrato (RF05) | Núcleo | Encontrada; validación transaccional conforme a RN04 | Pendiente |
+| PB06 | Finalizar contrato (RF06) | Núcleo | Encontrada; anula rentas posteriores y redistribuye abonos | Pendiente |
 | PB07 | Consultar historial contractual (RF07) | Núcleo | Encontrada | Pendiente |
 | PB08 | Generar rentas mensuales (RF08) | Núcleo | Encontrada bajo demanda | Pendiente |
 | PB09 | Gestionar abonos (RF09) | Núcleo | Encontrada | Pendiente |
 | PB10 | Consultar renta individual (RF10) | Núcleo | Encontrada | Pendiente |
 | PB11 | Consultar estado de cuenta (RF11) | Núcleo | Encontrada | Pendiente |
-| PB12 | Consultar ocupación consolidada (RF12) | Núcleo | Encontrada; corregir resumen global | Pendiente |
-| PB13 | Consultar deuda vencida (RF13) | Núcleo | Parcial: no es fotografía histórica inmutable | Pendiente |
-| PB14 | Consultar cobros del mes (RF14) | Núcleo | Parcial: verificar devoluciones por separado | Pendiente |
+| PB12 | Consultar ocupación consolidada (RF12) | Núcleo | Encontrada; consolidado global filtra propiedades activas | Pendiente |
+| PB13 | Consultar deuda vencida (RF13) | Núcleo | Encontrada por fecha de corte; historial de ediciones de cargos no versionado | Pendiente |
+| PB14 | Consultar cobros del mes (RF14) | Núcleo | Encontrada; cobros, devoluciones y garantía separados | Pendiente |
 | PB15 | Gestionar gastos (RF15) | Núcleo | Encontrada | Pendiente |
-| PB16 | Consultar resultado mensual (RF16) | Núcleo | Parcial: verificar desglose por categorías | Pendiente |
-| PB17 | Consultar alertas (RF17) | Extensión | Parcial: pantalla de fin pactado; falta alerta de vencimientos | Pendiente |
+| PB16 | Consultar resultado mensual (RF16) | Núcleo | Encontrada; desglose de gastos por categoría visible | Pendiente |
+| PB17 | Consultar alertas (RF17) | Extensión | Encontrada; deuda vencida y fin pactado próximo | Pendiente |
 | PB18 | Gestionar garantía (RF18) | Extensión | Encontrada con totales agregados | Pendiente |
-| PB19 | Compartir estado de cuenta (RF19) | Extensión | Parcial: estado de cuenta, no constancia individual de abono | Pendiente |
-| PB20 | Consultar evolución histórica (RF20) | Extensión | Parcial: seis meses, sin historial temporal inmutable | Pendiente |
+| PB19 | Compartir estado de cuenta (RF19) | Extensión | Encontrada; estado de cuenta y constancia de abono individual | Pendiente |
+| PB20 | Consultar evolución histórica (RF20) | Extensión | Encontrada con rango mensual; no versiona ediciones históricas de cargos | Pendiente |
 | PB21 | Gestionar cargos por servicio (RF21) | Extensión | Encontrada | Pendiente |
-| PB22 | Consultar gráficos comparativos (RF22) | Extensión | Parcial: barras de cobros/gastos, falta comparar resultado y periodos elegidos | Pendiente |
+| PB22 | Consultar gráficos comparativos (RF22) | Extensión | Encontrada; comparación gráfica de gastos y resultado por rango | Pendiente |
 
 ## Historias de usuario
 
@@ -61,10 +61,10 @@ Este backlog organiza el producto objetivo y las brechas observadas. No es un re
 - **Historia:** Como propietario, quiero conocer si una habitación está disponible en una fecha específica para decidir si puedo alquilarla.
 - **Trazabilidad:** RF03 · RN01, RN02 · RNF01, RNF09, RNF11.
 - **Área responsable planificada:** Inmuebles.
-- **Código observado:** `ContratoDao.habitacionesOcupadas` y consultas de ocupación; la pantalla de informes admite fecha de corte.
+- **Código observado:** `HabitacionesViewModel.idsOcupadasEn`, `PropiedadesRepository.habitacionesOcupadas`, `ContratoDao.habitacionesOcupadas` y `ContratoFormScreen` (fecha de inicio elegida).
 - **Criterios de aceptación:** (1) La ocupación se calcula a partir de intervalos contractuales. (2) La consulta recibe la fecha elegida y no depende únicamente de hoy. (3) Se prueban fecha de inicio, fecha de fin real y fechas inmediatamente anteriores/posteriores. (4) Los contratos futuros no solapados no bloquean disponibilidad fuera de su intervalo.
-- **Tareas:** revisar semántica de límites de intervalo; validar consulta DAO; completar selector de fecha en el flujo de disponibilidad si no existe.
-- **Dependencias:** PB02, PB05, PB06. **Estado:** parcial. **Estimación:** por estimar.
+- **Tareas:** probar inicio, fin real y días inmediatamente anteriores/posteriores; comprobar ocupación de contratos futuros. Se añadió regresión instrumentada, pendiente de ejecución.
+- **Dependencias:** PB02, PB05, PB06. **Estado:** implementación encontrada; QA pendiente. **Estimación:** por estimar.
 
 ### PB04 — Gestionar inquilinos
 - **Historia:** Como propietario, quiero registrar, actualizar, buscar y consultar inquilinos por DNI, nombre y teléfono.
@@ -81,8 +81,8 @@ Este backlog organiza el producto objetivo y las brechas observadas. No es un re
 - **Área responsable planificada:** Inquilinos y contratos.
 - **Código observado:** `ContratoFormScreen.kt`, `ContratosViewModel.kt`, `ContratosRepository.kt`, `ContratoDao.kt`.
 - **Criterios de aceptación:** (1) Rechazar habitación inexistente o propiedad archivada. (2) Rechazar inquilino inexistente. (3) Rechazar fechas e importes inválidos. (4) Rechazar intervalos incompatibles según la regla aprobada. (5) Guardar contrato y garantía pactada en una única transacción; el alta no supone recepción de garantía. (6) Admitir contratos futuros no solapados si así lo confirma la regla de negocio.
-- **Tareas:** definir semántica de intervalos inclusivos/exclusivos; revisar bloqueo conservador de contratos sin fin real; probar concurrencia y atomicidad.
-- **Dependencias:** PB02, PB03, PB04. **Estado:** parcial por política conservadora de agenda. **Estimación:** por estimar.
+- **Tareas:** probar solapes y alta posterior al fin real confirmado. Por RN04, `fechaFinPactada` no libera la habitación: no se acepta programar un segundo contrato si el anterior aún carece de fin real confirmado.
+- **Dependencias:** PB02, PB03, PB04. **Estado:** implementación encontrada; la restricción conservadora es deliberada para respetar RN04; QA pendiente. **Estimación:** por estimar.
 
 ### PB06 — Finalizar contrato
 - **Historia:** Como propietario, quiero registrar el fin real de un contrato, preservar su historial y recalcular disponibilidad, recibiendo advertencias sobre deuda o garantía pendiente.
@@ -90,7 +90,7 @@ Este backlog organiza el producto objetivo y las brechas observadas. No es un re
 - **Área responsable planificada:** Inquilinos y contratos.
 - **Código observado:** `FinalizarContratoScreen.kt`, `ContratosRepository.kt`, `ConsultasRepository.avisoCierre`.
 - **Criterios de aceptación:** (1) La fecha real válida cierra el contrato. (2) No se sobrescribe fin pactado. (3) Se conserva el historial. (4) La habitación se libera según la semántica de fechas acordada. (5) Se informa deuda y garantía sin liquidar. (6) Rechazar una segunda finalización incompatible.
-- **Tareas:** probar cierre con deuda/cero deuda/garantía recibida/no recibida; validar fechas límite; verificar disponibilidad posterior.
+- **Tareas:** además de los casos de cierre, comprobar anulación lógica de rentas con vencimiento posterior al fin real y redistribución FIFO sin borrar antecedentes. Se añadió prueba instrumentada.
 - **Dependencias:** PB05, PB08, PB09, PB18. **Estado:** implementación encontrada; QA pendiente. **Estimación:** por estimar.
 
 ### PB07 — Consultar historial contractual
@@ -144,26 +144,26 @@ Este backlog organiza el producto objetivo y las brechas observadas. No es un re
 - **Área responsable planificada:** Panel e informes.
 - **Código observado:** `ConsultasRepository.ocupacion`, `ConsultasViewModel`, `InformesScreen.kt`, `InicioScreen.kt`.
 - **Criterios de aceptación:** (1) La consulta por propiedad y fecha entrega totales coherentes. (2) La suma ocupadas + disponibles = total. (3) Propiedades archivadas no se incluyen en el consolidado activo. (4) El porcentaje con total cero se presenta sin división por cero.
-- **Tareas:** corregir el filtro del resumen global; validar fechas y propiedades archivadas/reactivadas.
-- **Dependencias:** PB01, PB02, PB05, PB06. **Estado:** implementación encontrada con defecto potencial en resumen global; QA pendiente. **Estimación:** por estimar.
+- **Tareas:** verificar con datos de regresión activos/archivados y fechas de corte. El resumen global ahora filtra habitaciones por propiedades activas y calcula contratos vigentes en el intervalo correcto.
+- **Dependencias:** PB01, PB02, PB05, PB06. **Estado:** implementación encontrada; defecto del resumen global corregido; QA pendiente. **Estimación:** por estimar.
 
 ### PB13 — Consultar deuda vencida
 - **Historia:** Como propietario, quiero filtrar contratos con rentas vencidas y calcular deuda vencida a una fecha elegida.
 - **Trazabilidad:** RF13 · RN08, RN09, RN11 · RNF03, RNF08, RNF09, RNF11.
 - **Área responsable planificada:** Panel e informes.
-- **Código observado:** `ConsultasRepository.deudasVencidas` y `InformesScreen.kt`.
+- **Código observado:** `ConsultasRepository.deudasVencidas(fechaIso, propiedadId)`, `InformesScreen.kt` y `AlertasScreen.kt` (deuda al día de referencia).
 - **Criterios de aceptación:** (1) Solo incluir rentas vencidas a la fecha de corte. (2) Restar abonos asignados conforme a FIFO. (3) Excluir rentas pagadas. (4) Mostrar deuda por contrato. (5) Documentar que la consulta no reconstruye versiones históricas de cargos ya editados.
-- **Tareas:** probar fechas de vencimiento, abonos parciales y correcciones retroactivas; decidir si el producto exige auditoría temporal.
-- **Dependencias:** PB08, PB09, PB21. **Estado:** parcial por límite histórico. **Estimación:** por estimar.
+- **Tareas:** probar cortes en vencimiento, abonos anteriores/posteriores al corte y devoluciones. Límite explícito: las versiones previas de cargos editados no pueden reconstruirse porque el modelo UML no tiene bitácora temporal de cargos.
+- **Dependencias:** PB08, PB09, PB21. **Estado:** implementación encontrada para fecha de corte, con límite histórico documentado; QA pendiente. **Estimación:** por estimar.
 
 ### PB14 — Consultar cobros del mes
 - **Historia:** Como propietario, quiero sumar y listar abonos efectivos por periodo y propiedad, distinguiendo devoluciones y aplicaciones internas.
 - **Trazabilidad:** RF14 · RN15, RN16 · RNF03, RNF08, RNF09, RNF11.
 - **Área responsable planificada:** Panel e informes.
-- **Código observado:** `ConsultasRepository.abonosEfectivos`, `InformesScreen.kt`.
+- **Código observado:** `ConsultasRepository.abonosEfectivos`, `movimientosCobro`, `AbonoDao` e `InformesScreen.kt`.
 - **Criterios de aceptación:** (1) Filtrar por mes y propiedad. (2) Sumar solo el origen EFECTIVO. (3) Separar las operaciones de origen GARANTIA. (4) Definir cómo se registran y muestran devoluciones, sin contarlas como ingresos positivos. (5) Conciliar detalle y total.
-- **Tareas:** confirmar soporte de devoluciones en modelo; probar mes/propiedad y origen.
-- **Dependencias:** PB09, PB18. **Estado:** parcial; validar devoluciones y conciliación. **Estimación:** por estimar.
+- **Tareas:** probar conciliación por mes/propiedad y separación de `EFECTIVO`, `DEVOLUCION` y `GARANTIA`; las devoluciones se almacenan como movimientos positivos enlazados al abono original.
+- **Dependencias:** PB09, PB18. **Estado:** implementación encontrada; QA pendiente. **Estimación:** por estimar.
 
 ### PB15 — Gestionar gastos
 - **Historia:** Como propietario, quiero registrar, editar, consultar y anular gastos de una propiedad con fecha, categoría, descripción e importe.
@@ -179,18 +179,18 @@ Este backlog organiza el producto objetivo y las brechas observadas. No es un re
 - **Trazabilidad:** RF16 · RN15, RN16 · RNF03, RNF08, RNF09, RNF12.
 - **Área responsable planificada:** Gastos y resultados.
 - **Código observado:** `GastosRepository.resultadoMensual`, `InformesScreen.kt`.
-- **Criterios de aceptación:** (1) Resultado = abonos efectivos del mes − gastos del mes. (2) Origen GARANTIA no se cuenta como ingreso. (3) Gastos anulados se excluyen. (4) Mostrar el desglose por categorías exigido por el RF. (5) Conciliar subtotales con total.
-- **Tareas:** comprobar si existe desglose de categorías en UI; completar si falta; probar meses vacíos y resultados negativos.
-- **Dependencias:** PB14, PB15. **Estado:** parcial hasta acreditar desglose y QA. **Estimación:** por estimar.
+- **Criterios de aceptación:** (1) Mostrar cobros efectivos brutos, devoluciones del periodo, gastos y resultado neto. (2) Descontar devoluciones por su fecha de devolución. (3) Origen GARANTIA no se cuenta como ingreso. (4) Gastos anulados se excluyen. (5) Mostrar el desglose por categorías exigido por el RF. (6) Conciliar subtotales con total.
+- **Tareas:** probar seis categorías, meses vacíos, devoluciones y resultados negativos; el informe muestra cobros brutos, devoluciones, subtotales por categoría y resultado neto, mientras la lógica excluye aplicaciones internas de garantía.
+- **Dependencias:** PB14, PB15. **Estado:** implementación encontrada; QA pendiente. **Estimación:** por estimar.
 
 ### PB17 — Consultar alertas
 - **Historia:** Como propietario, quiero identificar obligaciones vencidas y contratos próximos a su fin pactado según umbrales configurados.
 - **Trazabilidad:** RF17 · RN04, RN11 · RNF03, RNF09, RNF10.
 - **Área responsable planificada:** Panel e informes.
-- **Código observado:** `AlertasScreen.kt`; umbrales 7, 15, 30 y 60 días para fin pactado.
+- **Código observado:** `AlertasScreen.kt`, `ConsultasViewModel.cargarDeudasAlerta`, `ConsultasRepository.deudasVencidas`; umbrales 7, 15, 30 y 60 días para fin pactado.
 - **Criterios de aceptación:** (1) Filtrar contratos próximos a fin pactado según umbral. (2) Excluir contratos con fin real. (3) Identificar obligaciones vencidas con saldo positivo. (4) Permitir navegar al detalle relacionado. (5) Mostrar estado vacío y fecha de referencia clara.
-- **Tareas:** incorporar o acreditar alertas de deuda vencida; probar límites de umbral y contrato finalizado.
-- **Dependencias:** PB06, PB08, PB13. **Estado:** parcial: pantalla encontrada para fin pactado; no se evidencia alerta de obligaciones vencidas en `AlertasScreen`. **Estimación:** por estimar.
+- **Tareas:** probar deuda con abonos parciales, fecha de corte y contratos finalizados; comprobar límites 7/15/30/60 días y navegación al contrato.
+- **Dependencias:** PB06, PB08, PB13. **Estado:** implementación encontrada; QA pendiente. **Estimación:** por estimar.
 
 ### PB18 — Gestionar garantía
 - **Historia:** Como propietario, quiero registrar lo pactado y recibido y liquidar una garantía mediante devolución y/o aplicación a deuda sin superar lo recibido.
@@ -205,19 +205,19 @@ Este backlog organiza el producto objetivo y las brechas observadas. No es un re
 - **Historia:** Como propietario, quiero compartir el estado de cuenta y la constancia de un abono mediante la función nativa de Android.
 - **Trazabilidad:** RF19 · RN03, RN10, RN17 · RNF07, RNF10, RNF13.
 - **Área responsable planificada:** Gastos, resultados y compartir.
-- **Código observado:** `InformesScreen.kt` usa `Intent.ACTION_SEND` para texto del estado de cuenta.
+- **Código observado:** `InformesScreen.kt` comparte estado de cuenta y `CobrosScreen.kt` genera constancia por abono efectivo mediante `Intent.ACTION_SEND`.
 - **Criterios de aceptación:** (1) Compartir estado de cuenta con contrato y fecha de consulta. (2) Compartir constancia individual de abono con fecha, importe, medio y referencia. (3) No incluir DNI/teléfono innecesario. (4) Mostrar chooser nativo y gestionar ausencia de receptor. (5) Probar texto largo y acentos.
-- **Tareas:** implementar o comprobar constancia individual de abono; revisar datos personales incluidos.
-- **Dependencias:** PB09, PB11. **Estado:** parcial: estático acredita estado de cuenta, no constancia individual. **Estimación:** por estimar.
+- **Tareas:** probar chooser Android y texto compartido; la constancia individual incluye contrato, ID, fecha, importe, medio y pagador opcional, sin DNI ni teléfono.
+- **Dependencias:** PB09, PB11. **Estado:** implementación encontrada; QA pendiente. **Estimación:** por estimar.
 
 ### PB20 — Consultar evolución histórica
 - **Historia:** Como propietario, quiero consultar tendencias de ocupación y deuda por rango de fechas, distinguiendo una fotografía actual de un histórico.
 - **Trazabilidad:** RF20 · RN01, RN08, RN10 · RNF03, RNF04, RNF09, RNF11.
 - **Área responsable planificada:** Panel e informes.
-- **Código observado:** `ConsultasViewModel` construye seis periodos y `InformesScreen.kt` los presenta.
+- **Código observado:** `PeriodosUtils.rango`, `ConsultasViewModel.consultar` e `InformesScreen.kt` presentan ocupación y deuda por mes dentro de un rango inclusivo seleccionable.
 - **Criterios de aceptación:** (1) Seleccionar rango de fechas. (2) Mostrar tendencias de ocupación y deuda requeridas. (3) Definir si el histórico se calcula desde movimientos actuales o snapshots; no etiquetar como reconstrucción histórica lo que no lo sea. (4) Validar cambios retroactivos y fechas sin movimientos.
-- **Tareas:** formalizar semántica histórica; definir almacenamiento de snapshots/eventos solo si el alcance lo exige; ampliar filtros si procede.
-- **Dependencias:** PB12, PB13, PB14, PB16. **Estado:** parcial. **Estimación:** por estimar.
+- **Tareas:** probar rangos, meses sin movimiento y cambios retroactivos. Limitación conservada y visible: las ediciones de cargos/gastos no tienen versiones temporales; la consulta histórica usa el contenido actual asociado a sus fechas.
+- **Dependencias:** PB12, PB13, PB14, PB16. **Estado:** implementación encontrada con límite temporal documentado; QA pendiente. **Estimación:** por estimar.
 
 ### PB21 — Gestionar cargos por servicio
 - **Historia:** Como propietario, quiero registrar, editar, consultar y anular cargos asociados a una renta, recalculando exigible y aplicaciones.
@@ -234,20 +234,20 @@ Este backlog organiza el producto objetivo y las brechas observadas. No es un re
 - **Área responsable planificada:** Gastos, resultados y compartir.
 - **Código observado:** `InformesScreen.kt` presenta barras Compose de cobros y gastos para seis meses; no se observa selector de rango ni comparación explícita de resultado como gráfico.
 - **Criterios de aceptación:** (1) Seleccionar periodos a comparar. (2) Graficar gastos y resultado con escala y etiquetas comprensibles. (3) Diferenciar valores cero y negativos. (4) Accesibilidad mediante texto/descripcion alternativa. (5) Conciliar valores del gráfico con el informe tabular.
-- **Tareas:** acordar visualización; implementar comparador de periodos; probar datos negativos, vacíos y accesibilidad.
-- **Dependencias:** PB15, PB16, PB20. **Estado:** parcial. **Estimación:** por estimar.
+- **Tareas:** probar periodos vacíos, resultados positivos/negativos y accesibilidad del resumen textual que acompaña el gráfico.
+- **Dependencias:** PB15, PB16, PB20. **Estado:** implementación encontrada; QA visual y auditoría de accesibilidad pendientes. **Estimación:** por estimar.
 
 ## Trabajo transversal de calidad
 
 | ID | Tarea | Prioridad | Relación | Entregable / aceptación | Estado |
 |---|---|---|---|---|---|
-| PBT01 | Corregir resumen global para excluir habitaciones de propiedades archivadas | P0 | PB01, PB12; RN01; RNF11 | Prueba de regresión con propiedad activa y archivada | Pendiente |
-| PBT02 | Definir y aplicar política de respaldo Android | P0 | RNF04, RNF05; SECURITY.md | Manifiesto/XML coherentes y prueba de extracción/restauración; hasta entonces no usar datos reales | Pendiente |
-| PBT03 | Habilitar `exportSchema` y versionar esquemas Room | P1 | RNF04, RNF11, RNF12, RNF13 | JSON de esquemas y prueba formal de migración v1→v3 | Pendiente |
-| PBT04 | Ejecutar build Debug/Release, tests unitarios e instrumentados | P0 | Todos; RNF01, RNF04, RNF13 | Logs verificables y tabla de resultados | Pendiente |
+| PBT01 | Corregir resumen global para excluir habitaciones de propiedades archivadas | P0 | PB01, PB12; RN01; RNF11 | Cambio en `InicioScreen`; regresión instrumentada aún por ejecutar | Implementado en código; QA pendiente |
+| PBT02 | Definir y aplicar política de respaldo Android | P0 | RNF04, RNF05; SECURITY.md | `allowBackup=false` y exclusiones en reglas heredadas/nuevas; prueba en Android pendiente | Implementado en código; QA pendiente |
+| PBT03 | Habilitar `exportSchema` y versionar esquemas Room | P1 | RNF04, RNF11, RNF12, RNF13 | `exportSchema=true`, KSP `room.schemaLocation`, migración v3→v4; snapshots JSON requieren ejecutar KSP | Parcial; generación de snapshots y validación Room pendientes |
+| PBT04 | Ejecutar build Debug/Release, tests unitarios e instrumentados | P0 | Todos; RNF01, RNF04, RNF13 | Logs verificables y tabla de resultados | Bloqueado por entorno sin Gradle descargado/Android SDK; no ejecutado |
 | PBT05 | Medir rendimiento p95 conforme RNF03 | P1 | PB12, PB20, PB22 | Dataset y 30 mediciones; p95 ≤2 s o plan de corrección | Pendiente |
 | PBT06 | Auditar accesibilidad y formularios | P1 | PB04–PB22; RNF06, RNF07, RNF10 | Controles ≥48 dp, contenido ≥16 sp, etiquetas y flujo de abono ≤5 interacciones principales | Pendiente |
-| PBT07 | Revisar deuda histórica y política de auditoría de cargos/gastos/garantías | P1 | PB13–PB20; RNF11, RNF12 | Decisión de alcance documentada; sin presentar consultas actuales como libro temporal | Pendiente |
+| PBT07 | Revisar deuda histórica y política de auditoría de cargos/gastos/garantías | P1 | PB13–PB20; RNF11, RNF12 | Consultas por corte/rango; cargos no versionados; se bloquean cambios después de liquidar garantía | Parcial; ampliación temporal requiere decisión de alcance |
 | PBT08 | Añadir CI de compilación y pruebas | P1 | RNF13, RNF15 | Workflow que compile y ejecute tests en PR | Pendiente |
 | PBT09 | Acreditar herramientas de gestión y revisión cruzada | P2 | RNF15, RNF16 | PR revisados, tablero acordado, artefactos Figma/UML/BPMN/Word según curso | Pendiente |
 | PBT10 | Preparar APK Release y GitHub Release después de QA | P1 | RNF01, RNF13, RNF15 | APK instalado/probado, tag y notas de versión | Pendiente |
@@ -273,3 +273,4 @@ Una historia solo puede pasar a **Aceptada** cuando:
 | Versión | Cambio |
 |---|---|
 | 1.0 | Consolidación inicial a partir del UML vigente, inspección estática del código y documentos del repositorio. No reconstruye iteraciones pasadas ni inventa estimaciones. |
+| 1.1 (paquete de correcciones) | Implementación local de las dos fases sobre el ZIP v1.0.0: corrección de ocupación y respaldo; migración Room v3→v4; rentas anuladas tras cierre; devoluciones vinculadas a abonos; reconciliación FIFO; filtros y alertas por fecha; constancia de abono; rango histórico y gráfico comparativo. El resultado operativo descuenta las devoluciones del mes y los gastos. QA Android pendiente por limitación del entorno. |

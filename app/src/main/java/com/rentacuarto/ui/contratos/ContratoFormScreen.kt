@@ -26,7 +26,6 @@ fun ContratoFormScreen(
     onNuevoInquilino: () -> Unit = {}
 ) {
     val habitaciones by habitacionesViewModel.habitaciones.collectAsState()
-    val ocupadas by habitacionesViewModel.idsOcupadas.collectAsState()
     val inquilinos by inquilinosViewModel.inquilinos.collectAsState()
     val propiedades by propiedadesViewModel.propiedades.collectAsState()
     var habitacionId by rememberSaveable(habitacionInicialId) { mutableIntStateOf(habitacionInicialId) }
@@ -41,15 +40,22 @@ fun ContratoFormScreen(
     var adelantadas by rememberSaveable { mutableStateOf("0") }
     var mensaje by rememberSaveable { mutableStateOf("") }
     val activas = propiedades.map { it.id }.toSet()
-    val disponibles = habitaciones.filter { it.id !in ocupadas && it.propiedadId in activas }
+    val ocupadasEnFechaFlow = remember(fechaInicio) { habitacionesViewModel.idsOcupadasEn(fechaInicio) }
+    val ocupadasEnFecha by ocupadasEnFechaFlow.collectAsState(initial = emptyList())
+    val disponibles = habitaciones.filter { it.id !in ocupadasEnFecha && it.propiedadId in activas }
     val habitacion = habitaciones.find { it.id == habitacionId }
+    val habitacionDisponible = habitacion?.let { seleccionada -> disponibles.any { it.id == seleccionada.id } } == true
     val inquilino = inquilinos.find { it.id == inquilinoId }
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             EncabezadoContenido("Condiciones del contrato", "Selecciona una habitación disponible y un inquilino")
-            TextoSecundario("Habitación")
+            TextoSecundario("Habitación disponible al ${fechaInicio}")
+            if (habitacion != null && !habitacionDisponible) {
+                Text("La habitación seleccionada no está disponible en la fecha de inicio.",
+                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
             Box {
                 BotonBorde(
                     if (habitacion == null) "Seleccionar habitación" else {
@@ -94,7 +100,9 @@ fun ContratoFormScreen(
         }
         Spacer(Modifier.height(9.dp))
         AccionesFormulario(onVolver, {
-            contratosViewModel.registrar(habitacionId, inquilinoId, fechaInicio,
+            if (habitacionId !in disponibles.map { it.id }) {
+                mensaje = "Selecciona una habitación disponible en la fecha de inicio."
+            } else contratosViewModel.registrar(habitacionId, inquilinoId, fechaInicio,
                 primerVencimiento, finPactada, renta, garantias, adelantadas) { error ->
                 if (error == null) onVolver() else mensaje = error
             }

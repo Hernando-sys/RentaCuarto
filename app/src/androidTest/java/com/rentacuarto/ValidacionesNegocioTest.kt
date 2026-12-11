@@ -45,6 +45,39 @@ class ValidacionesNegocioTest {
         assertEquals(1,bd.contratoDao().listar().first().size)
     }
 
+
+    @Test fun disponibilidadPuntualRespetaInicioYFinReal() = runBlocking {
+        val (_, h, i) = datos()
+        val hoy = java.time.LocalDate.now()
+        val inicio = hoy.minusDays(10).toString()
+        val fin = hoy.minusDays(2)
+        val repositorio = ContratosRepository(bd)
+        repositorio.registrar(h, i, inicio, hoy.minusDays(5).toString(), "", "500", "0", "0")
+        val contratoId = bd.contratoDao().listar().first().single().id
+        assertTrue(h in bd.contratoDao().habitacionesOcupadas(fin.toString()).first())
+
+        repositorio.finalizar(contratoId, fin.toString())
+        assertFalse(h in bd.contratoDao().habitacionesOcupadas(fin.toString()).first())
+        assertTrue(h in bd.contratoDao().habitacionesOcupadas(fin.minusDays(1).toString()).first())
+    }
+
+    @Test fun permiteNuevoContratoFuturoTrasCierreRealConfirmado() = runBlocking {
+        val (_, h, i) = datos()
+        val hoy = java.time.LocalDate.now()
+        val repositorio = ContratosRepository(bd)
+        repositorio.registrar(h, i, hoy.minusDays(30).toString(), hoy.minusDays(20).toString(),
+            hoy.toString(), "500", "0", "0")
+        val anterior = bd.contratoDao().listar().first().single()
+        repositorio.finalizar(anterior.id, hoy.toString())
+
+        val nuevoInicio = hoy.plusDays(5)
+        repositorio.registrar(h, i, nuevoInicio.toString(), nuevoInicio.plusDays(10).toString(),
+            "", "550", "0", "0")
+        val contratos = bd.contratoDao().listar().first()
+        assertEquals(2, contratos.size)
+        assertEquals(nuevoInicio.toString(), contratos.maxBy { it.id }.fechaInicio)
+    }
+
     @Test fun dniDuplicadoSeRechaza() = runBlocking {
         datos()
         try {
@@ -65,6 +98,20 @@ class ValidacionesNegocioTest {
         try { cobros.registrarAbono(c,"2026-01-15",1000,"GARANTIA"); fail("Aceptó medio interno") }
         catch (_: IllegalArgumentException) { }
         assertTrue(bd.abonoDao().vigentesPorContrato(c).isEmpty())
+    }
+
+    @Test fun abonoConFechaFuturaSeRechaza() = runBlocking {
+        val (_, h, i) = datos()
+        ContratosRepository(bd).registrar(h, i, "2026-01-01", "2026-01-10", "", "500", "0", "0")
+        val contratoId = bd.contratoDao().listar().first().single().id
+        val fechaFutura = java.time.LocalDate.now().plusDays(1).toString()
+        try {
+            CobrosRepository(bd).registrarAbono(contratoId, fechaFutura, 10000, "YAPE")
+            fail("No se debe registrar un abono con fecha futura")
+        } catch (e: IllegalArgumentException) {
+            assertTrue(e.message!!.contains("futura"))
+        }
+        assertTrue(bd.abonoDao().vigentesPorContrato(contratoId).isEmpty())
     }
 
     @Test fun noSePuedeLiquidarMasGarantiaQueLoRecibido() = runBlocking {

@@ -36,8 +36,12 @@ class CalculosEconomicosAdicionalTest {
         CalculosCobros.distribuir(emptyList(),listOf(CalculosCobros.AbonoDisponible(1,-1)))
     }
 
+    @Test fun unaDevolucionPuedeProducirResultadoNegativo() {
+        assertEquals(-5000L, CalculosCobros.resultadoOperativo(10000L, 5000L, 10000L))
+    }
+
     @Test(expected=ArithmeticException::class)
-    fun sumasExcesivasNoOcultanDesbordamiento() {
-        CalculosCobros.resultadoOperativo(Long.MIN_VALUE,1)
+    fun salidasExcesivasNoOcultanDesbordamiento() {
+        CalculosCobros.resultadoOperativo(0L, 2L, Long.MAX_VALUE)
     }
 }

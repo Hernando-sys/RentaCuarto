@@ -11,5 +11,6 @@ data class RentaEntity(
     @ColumnInfo(name="contrato_id") val contratoId: Int,
     val periodo: String,
     @ColumnInfo(name="fecha_vencimiento") val fechaVencimiento: String,
-    @ColumnInfo(name="renta_base_cent") val rentaBaseCent: Long
+    @ColumnInfo(name="renta_base_cent") val rentaBaseCent: Long,
+    @ColumnInfo(defaultValue = "0") val anulada: Boolean = false
 )

@@ -11,7 +11,7 @@ La especificación académica define el producto objetivo; las matrices de traza
 | 3 | [`01_DESCRIPCION_Y_ALCANCE.md`](01_DESCRIPCION_Y_ALCANCE.md) | Problema, actor, objetivos, alcance y límites. |
 | 4 | [`02_INSTALACION.md`](02_INSTALACION.md) | Entorno, instalación, variantes y comandos. |
 | 5 | [`03_ARQUITECTURA.md`](03_ARQUITECTURA.md) | Arquitectura realmente implementada. |
-| 6 | [`04_MODELO_DE_DATOS.md`](04_MODELO_DE_DATOS.md) | Diez entidades, relaciones y migraciones Room v1→v3. |
+| 6 | [`04_MODELO_DE_DATOS.md`](04_MODELO_DE_DATOS.md) | Diez entidades, relaciones y migraciones Room v1→v4. |
 | 7 | [`05_REGLAS_DE_NEGOCIO.md`](05_REGLAS_DE_NEGOCIO.md) | RN01–RN18 y CA01–CA10. |
 | 8 | [`06_TRAZABILIDAD_RF.md`](06_TRAZABILIDAD_RF.md) | Texto fuente y estado de RF01–RF22. |
 | 9 | [`16_TRAZABILIDAD_RNF.md`](16_TRAZABILIDAD_RNF.md) | Texto fuente y medición RNF01–RNF16. |
@@ -21,7 +21,7 @@ La especificación académica define el producto objetivo; las matrices de traza
 | 13 | [`10_HOJA_DE_RUTA.md`](10_HOJA_DE_RUTA.md) | Fases y dependencias; el detalle está en backlog. |
 | 14 | [`11_EQUIPO_Y_GESTION.md`](11_EQUIPO_Y_GESTION.md) | Responsabilidades planificadas y evidencia de aportes. |
 | 15 | [`12_AUDITORIA_USAGES.md`](12_AUDITORIA_USAGES.md) | Procedimiento de referencias y código sin uso. |
-| 16 | [`17_AUDITORIA_INTEGRAL.md`](17_AUDITORIA_INTEGRAL.md) | Diagnóstico estático y hallazgos confirmados. |
+| 16 | [`17_AUDITORIA_INTEGRAL.md`](17_AUDITORIA_INTEGRAL.md) | Hallazgos, correcciones y evidencia/limitaciones de validación. |
 | 17 | [`15_ENTREGA_FINAL_Y_VALIDACION.md`](15_ENTREGA_FINAL_Y_VALIDACION.md) | Procedimiento de entrega y registro QA. |
 
 ## Fuentes académicas y diagramas

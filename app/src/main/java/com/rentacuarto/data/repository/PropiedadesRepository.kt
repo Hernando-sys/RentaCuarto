@@ -21,21 +21,19 @@ class PropiedadesRepository(private val database: RentaCuartoDatabase) {
     fun listarHabitacionPorId(id: Int): Flow<List<HabitacionEntity>> = habitacionDao.listarPorId(id)
     fun habitacionesOcupadas(fecha: String): Flow<List<Int>> = contratoDao.habitacionesOcupadas(fecha)
 
-    suspend fun guardarPropiedad(id: Int, nombre: String, direccion: String, tipo: String, notas: String) {
-        val nombreLimpio = nombre.trim()
-        val direccionLimpia = direccion.trim()
-        require(nombreLimpio.isNotEmpty()) { "Ingresa el nombre de la propiedad." }
-        require(direccionLimpia.isNotEmpty()) { "Ingresa la dirección." }
-        require(tipo == "CASA" || tipo == "EDIFICIO") { "Selecciona el tipo de propiedad." }
-        val anterior = if (id > 0) propiedadDao.buscarPorId(id) else null
-        val propiedad = PropiedadEntity(id, nombreLimpio, direccionLimpia, tipo, notas.trim(), anterior?.activa ?: true)
-        if (id == 0) {
-            propiedadDao.insertar(propiedad)
-        } else {
-            require(propiedadDao.buscarPorId(id) != null) { "La propiedad ya no existe." }
-            propiedadDao.actualizar(propiedad)
+    suspend fun guardarPropiedad(id: Int, nombre: String, direccion: String, tipo: String, notas: String): Unit =
+        database.withTransaction {
+            val nombreLimpio = nombre.trim()
+            val direccionLimpia = direccion.trim()
+            require(nombreLimpio.isNotEmpty()) { "Ingresa el nombre de la propiedad." }
+            require(direccionLimpia.isNotEmpty()) { "Ingresa la dirección." }
+            require(tipo == "CASA" || tipo == "EDIFICIO") { "Selecciona el tipo de propiedad." }
+            val anterior = if (id > 0) propiedadDao.buscarPorId(id) else null
+            require(id == 0 || anterior != null) { "La propiedad ya no existe." }
+            val propiedad = PropiedadEntity(id, nombreLimpio, direccionLimpia, tipo, notas.trim(), anterior?.activa ?: true)
+            if (id == 0) propiedadDao.insertar(propiedad) else propiedadDao.actualizar(propiedad)
+            Unit
         }
-    }
 
     /** Archiva la propiedad sin eliminar registros históricos vinculados. */
     suspend fun archivarPropiedad(propiedad: PropiedadEntity) {
@@ -54,28 +52,27 @@ class PropiedadesRepository(private val database: RentaCuartoDatabase) {
         }
     }
 
-    suspend fun guardarHabitacion(id: Int, propiedadId: Int, codigo: String, descripcion: String) {
-        val codigoLimpio = codigo.trim().uppercase()
-        require(codigoLimpio.isNotEmpty()) { "Ingresa el código de la habitación." }
-        val propiedadActiva = propiedadDao.buscarPorId(propiedadId)
-        require(propiedadActiva != null && propiedadActiva.activa) {
-            "Selecciona una propiedad activa para registrar habitaciones."
-        }
-        val repetida = habitacionDao.buscarPorCodigo(propiedadId, codigoLimpio)
-        require(repetida == null || repetida.id == id) { "El código ya existe en esta propiedad." }
-        val habitacion = HabitacionEntity(id, propiedadId, codigoLimpio, descripcion.trim())
-        if (id == 0) {
-            habitacionDao.insertar(habitacion)
-        } else {
-            val actual = habitacionDao.buscarPorId(id)
-            require(actual != null) { "La habitación ya no existe." }
-            // No se permite cambiar de propiedad si tiene contratos históricos.
-            require(actual.propiedadId == propiedadId) {
-                "No se puede trasladar una habitación a otra propiedad."
+    suspend fun guardarHabitacion(id: Int, propiedadId: Int, codigo: String, descripcion: String): Unit =
+        database.withTransaction {
+            val codigoLimpio = codigo.trim().uppercase()
+            require(codigoLimpio.isNotEmpty()) { "Ingresa el código de la habitación." }
+            val propiedadActiva = propiedadDao.buscarPorId(propiedadId)
+            require(propiedadActiva != null && propiedadActiva.activa) {
+                "Selecciona una propiedad activa para registrar habitaciones."
             }
-            habitacionDao.actualizar(habitacion)
+            val repetida = habitacionDao.buscarPorCodigo(propiedadId, codigoLimpio)
+            require(repetida == null || repetida.id == id) { "El código ya existe en esta propiedad." }
+            val habitacion = HabitacionEntity(id, propiedadId, codigoLimpio, descripcion.trim())
+            if (id == 0) habitacionDao.insertar(habitacion) else {
+                val actual = habitacionDao.buscarPorId(id)
+                require(actual != null) { "La habitación ya no existe." }
+                require(actual.propiedadId == propiedadId) {
+                    "No se puede trasladar una habitación a otra propiedad."
+                }
+                habitacionDao.actualizar(habitacion)
+            }
+            Unit
         }
-    }
 
     suspend fun eliminarHabitacion(habitacion: HabitacionEntity) {
         database.withTransaction {

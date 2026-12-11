@@ -23,14 +23,14 @@ El diagrama representa la estructura observada. No debe agregarse una capa «Use
 |---|---|---|
 | Punto de entrada | `MainActivity.kt` | Configura la actividad y la raíz Compose. |
 | Navegación | `navigation/Routes.kt`, `navigation/AppNavigation.kt` | Define rutas, `NavHost`, callbacks y creación/compartición manual de ViewModels/repositorios. |
-| UI principal | `ui/inicio/` | Resumen de ocupación y alertas de contratos próximos al fin pactado. |
+| UI principal | `ui/inicio/` | Resumen de ocupación de propiedades activas; alertas de deuda vencida y contratos próximos al fin pactado. |
 | UI de inmuebles | `ui/propiedades/` | Listados, formularios, detalle, habitaciones y archivado. |
 | UI contractual | `ui/contratos/` | Inquilinos, contratos, edición, detalle y finalización. |
 | UI económica | `ui/economia/` | Rentas, cargos, abonos, garantías, gastos e informes. |
 | Componentes comunes | `ui/components/` | Campos, tarjetas, navegación y controles reutilizados. |
 | Tema | `ui/theme/` | Color, tipografía y Material 3. |
-| Persistencia | `data/local/entity/`, `data/local/dao/` | Diez entidades y diez DAO Room. |
-| Base y migraciones | `data/local/RentaCuartoDatabase.kt` | Room v3, singleton y migraciones 1→2 y 2→3. |
+| Persistencia | `data/local/entity/`, `data/local/dao/` | Diez entidades y diez DAO Room; abonos pueden referenciar su cobro original cuando son devoluciones; rentas conservan indicador de anulación. |
+| Base y migraciones | `data/local/RentaCuartoDatabase.kt` | Room v4, singleton y migraciones incrementales 1→2, 2→3 y 3→4. |
 | Reglas y consultas | `data/repository/` | Validaciones, cálculos, operaciones transaccionales y consultas. |
 | Utilidades | `util/` | Conversión monetaria, fechas y periodos. |
 
@@ -51,10 +51,10 @@ Los ViewModels exponen flujos/estado a Compose y ejecutan tareas con corrutinas.
 | `PropiedadesRepository.kt` | Alta, edición, archivo/reactivación y consultas de propiedades. |
 | `InquilinosRepository.kt` | Persistencia y validación de inquilinos. |
 | `ContratosRepository.kt` | Registro, conflicto contractual y finalización transaccional. |
-| `CalculosCobros.kt` | Funciones de cálculo puro: distribución FIFO, saldo y estado. |
-| `CobrosRepository.kt` | Rentas, cargos, abonos, correcciones, anulaciones, distribución y garantía. |
+| `CalculosCobros.kt` y `ReconciliadorCobros.kt` | Cálculos puros FIFO y redistribución transaccional reutilizada por cobros, devoluciones, cargos y cierre. |
+| `CobrosRepository.kt` | Rentas, cargos, abonos, devoluciones, correcciones, anulaciones, distribución FIFO y garantía; fecha futura de cobro rechazada y modificación de cargos bloqueada tras liquidar la garantía. |
 | `GastosRepository.kt` | Registro/anulación de gastos y resultado mensual. |
-| `ConsultasRepository.kt` | Ocupación, estado de cuenta, deuda vencida, cobros e historial. |
+| `ConsultasRepository.kt` | Ocupación por fecha, estado de cuenta con devoluciones, deuda por corte, movimientos por origen e historial. |
 
 No se observan llamadas a API, Firebase ni servicio remoto en el flujo principal. Los importes y consultas económicas se derivan de Room.
 
@@ -70,11 +70,11 @@ La garantía pactada se registra con recibido igual a cero; el alta no implica m
 
 `CobrosScreen` → `CobrosViewModel.generarRenta` → `CobrosRepository.generarRenta` → validar periodo y vigencia → buscar contrato-periodo → devolver la renta existente o insertar una nueva → redistribuir abonos en la transacción.
 
-La generación es **bajo demanda**, no un proceso automático mensual.
+La generación es **bajo demanda**, no un proceso automático mensual. Al finalizar el contrato, las rentas con vencimiento posterior al fin real se marcan anuladas sin borrarlas y se redistribuyen las aplicaciones dentro de la misma transacción.
 
 ### Registro de abono
 
-`CobrosScreen` → `CobrosViewModel.registrarAbono` → `CobrosRepository.registrarAbono` → validar contrato, fecha, medio e importe → registrar origen EFECTIVO → distribuir a rentas antiguas mediante FIFO y persistir aplicaciones dentro de transacción.
+`CobrosScreen` → `CobrosViewModel.registrarAbono` → `CobrosRepository.registrarAbono` → validar contrato, fecha, medio e importe → registrar origen EFECTIVO → distribuir a rentas antiguas mediante FIFO. Las devoluciones se registran como movimientos `DEVOLUCION` con referencia al abono original y reducen su importe disponible; la redistribución y las relaciones se mantienen dentro de transacciones.
 
 ### Resultado mensual
 
@@ -83,9 +83,9 @@ La generación es **bajo demanda**, no un proceso automático mensual.
 ## 6. Persistencia y configuración
 
 - Room/SQLite local; diez entidades y diez DAO.
-- Versión de esquema Room 3.
-- Migraciones declaradas `MIGRACION_1_2` y `MIGRACION_2_3`.
-- `exportSchema = false` en la clase de base actual; se requiere habilitar exportación y versionar los JSON de esquema para respaldar formalmente las migraciones.
+- Versión de esquema Room 4.
+- Migraciones declaradas `MIGRACION_1_2`, `MIGRACION_2_3` y `MIGRACION_3_4`. La migración 3→4 añade el estado anulada a rentas y reconstruye abonos/aplicaciones para incorporar la referencia de devolución sin perder relaciones existentes.
+- `exportSchema = true` y KSP configura `room.schemaLocation` en `app/schemas`. Los snapshots JSON todavía no están generados porque no se pudo ejecutar KSP en el entorno de trabajo; no se fabricaron manualmente.
 - No se utiliza `fallbackToDestructiveMigration()`.
 - La instancia de base se mantiene mediante singleton.
 
@@ -97,14 +97,15 @@ La generación es **bajo demanda**, no un proceso automático mensual.
 4. Operaciones compuestas se agrupan en `RoomDatabase.withTransaction`.
 5. Debug agrega datos ficticios en un almacenamiento separado del identificador Release.
 6. No hay inicio de sesión ni autorización multiusuario porque el producto es local y de un único operador.
-7. Las consultas históricas utilizan movimientos actuales con sus fechas; no equivalen a una auditoría temporal completa de cada versión de cargos/gastos.
-8. Las garantías guardan totales agregados, no una línea de tiempo individual de recepciones/devoluciones.
-9. La creación manual de ViewModels/repositorios desde navegación funciona, pero puede volverse difícil de mantener si aumenta el número de módulos. No se debe introducir DI sin necesidad demostrada.
+7. Las consultas históricas filtran movimientos por fecha, pero los cargos/gastos se editan sobre el registro actual; no se reconstruyen versiones anteriores de cada edición.
+8. Las garantías guardan totales agregados, no una bitácora por cada recepción/devolución. Después de una devolución o aplicación de garantía, los cargos del contrato quedan protegidos contra edición/anulación para no alterar una liquidación ya realizada.
+9. El rango de informes es mensual e inclusivo; el gráfico compara gastos y resultado operativo, distinguiendo resultado negativo.
+10. La creación manual de ViewModels/repositorios desde navegación funciona, pero puede volverse difícil de mantener si aumenta el número de módulos. No se introduce DI sin necesidad demostrada.
 
-## 8. Seguridad pendiente de corrección
+## 8. Política de respaldo y protección de datos
 
-El `AndroidManifest.xml` inspeccionado contiene `android:allowBackup="true"`. Los XML asociados no excluyen explícitamente las bases/datos sensibles. Por tanto, la arquitectura no debe describirse como «backup desactivado». Resolverlo como PBT02 y registrar una prueba de comportamiento en Android.
+`AndroidManifest.xml` declara `android:allowBackup="false"`. `backup_rules.xml` y `data_extraction_rules.xml` excluyen los dominios de datos de la aplicación para Android anterior y posterior a API 31, incluida la transferencia directa entre dispositivos. No se declara un flujo multiplataforma: el proyecto no tiene una app iOS compañera ni los identificadores requeridos para configurarlo. Esto desactiva el respaldo/restauración automática del sistema; también implica que los datos locales no se recuperan automáticamente al reinstalar o migrar de dispositivo. La política requiere prueba real en Android y, si el producto necesita recuperación, una exportación/importación explícita protegida deberá diseñarse como alcance separado.
 
 ## 9. Dependencias
 
-Las versiones se mantienen en `gradle/libs.versions.toml`; el módulo y SDK en `app/build.gradle.kts`; wrapper en `gradle/wrapper/`. No duplicar números de versiones en esta guía, salvo minSdk 24 y compile/target SDK 37 observados en la configuración.
+Las versiones se mantienen en `gradle/libs.versions.toml`; el módulo y SDK en `app/build.gradle.kts`; wrapper en `gradle/wrapper/`. No duplicar números de versiones de dependencias en esta guía; minSdk 24 y compile/target SDK 37 están definidos en `app/build.gradle.kts`. La compilación y las pruebas Android no se acreditan en este paquete por falta de Android SDK y descarga de Gradle en el entorno.

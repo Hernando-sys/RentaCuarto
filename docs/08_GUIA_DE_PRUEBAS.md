@@ -26,7 +26,7 @@ Comprobar salida Gradle y reportes generados; registrar tests aprobados/fallidos
 Archivos observados:
 - `EconomiaRegresionTest.kt`
 - `InterfazBasicaTest.kt`
-- `MigracionV1aV3Test.kt`
+- `MigracionV1aV4Test.kt` (incluye migración v1→v4 y preservación de abonos/aplicaciones existentes al migrar v3→v4)
 - `PropiedadesArchivoTest.kt`
 - `RentaCuartoDatabaseTest.kt`
 - `ValidacionesNegocioTest.kt`
@@ -78,7 +78,23 @@ Las pruebas instrumentadas necesitan emulador/teléfono conectado. La existencia
 - Gastos: categorías permitidas, fecha inválida, monto cero/negativo, anulación repetida y mes sin movimientos.
 - Consultas: fecha de corte anterior/igual/posterior a vencimiento, propiedades archivadas, sin habitaciones, sin contratos, saldo negativo y cargo modificado retroactivamente.
 
-## 6. Requisitos no funcionales
+## 6. Regresiones añadidas en el paquete de correcciones
+
+| ID | Clase/caso | Qué demuestra al ejecutarse |
+|---|---|---|
+| R01 | `ValidacionesNegocioTest.disponibilidadPuntualRespetaInicioYFinReal` | Una habitación está ocupada antes del fin real y libre desde el fin real confirmado. |
+| R02 | `ValidacionesNegocioTest.permiteNuevoContratoFuturoTrasCierreRealConfirmado` | Se admite un nuevo inicio futuro después de cerrar realmente el contrato anterior. |
+| R03 | `ValidacionesNegocioTest.abonoConFechaFuturaSeRechaza` | No se registra un abono con fecha posterior a hoy. |
+| R04 | `EconomiaRegresionTest.devolucionReduceElAbonoDisponibleYSumaDeudaSinImportesNegativos` | La devolución referencia al cobro, reduce asignaciones FIFO y no supera el importe original. |
+| R05 | `EconomiaRegresionTest.cerrarContratoAnulaRentasPosterioresYRedistribuyeAbonos` | Al cerrar se anulan rentas posteriores sin borrarlas y se recalculan aplicaciones. |
+| R06 | `EconomiaRegresionTest.garantiaPactadaNoEsCobroYLiquidacionRespetaMontoRecibido` | No se pueden modificar cargos después de liquidar la garantía. |
+| R07 | `MigracionV1aV4Test.migrarArchivoV1ConservaContratosYCreaGarantiaPactada` | Se registra la cadena de migraciones v1→v4 y aparecen las nuevas columnas. |
+| R08 | `PeriodosUtilsTest.rangoEsInclusivoYOrdenado` | El rango mensual incluye ambos extremos y mantiene orden cronológico. |
+| R09 | `MigracionV1aV4Test.migrarDesdeV3ConservaCobrosAplicacionesYPermiteDevolucion` | La migración v3→v4 conserva abonos y aplicaciones; la nueva relación de devolución respeta las claves foráneas. |
+
+La migración v3→v4 se simuló adicionalmente con SQLite en el entorno de trabajo: se comprobó conservación de un abono y su aplicación, FK válida y rechazo de una referencia inexistente. Esta simulación no sustituye ejecutar Room en Android.
+
+## 7. Requisitos no funcionales
 
 Usar `docs/16_TRAZABILIDAD_RNF.md` como matriz principal. Como mínimo:
 - RNF01: API 24 y otra superior.
@@ -89,7 +105,7 @@ Usar `docs/16_TRAZABILIDAD_RNF.md` como matriz principal. Como mínimo:
 - RNF11/RNF12: duplicados/solapes y atomicidad.
 - RNF13: pruebas en al menos dos dispositivos/configuraciones.
 
-## 7. Registro de evidencias
+## 8. Registro de evidencias
 
 | Fecha | ID | Dispositivo/API | Build/commit | Entrada | Resultado esperado | Resultado observado | Evidencia | Responsable |
 |---|---|---|---|---|---|---|---|---|

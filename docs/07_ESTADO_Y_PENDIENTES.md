@@ -1,59 +1,79 @@
 # 07 · Estado del proyecto y pendientes técnicos
 
-**Corte de auditoría documental:** 10/12/2026. **Referencia inspeccionada:** rama `main`, commit `4b24d39bb2ef5de874287739424819fe137114ce` al momento de la revisión.
+**Corte:** 11/12/2026. **Base:** proyecto `RentaCuarto_v1.0.0.zip` entregado para corrección. **Versión declarada de la aplicación:** 1.0.0. El ZIP no contiene metadatos `.git`; este paquete es una copia de trabajo, no un commit ni un PR.
 
-Este documento reemplaza estados de un corte anterior que describían Finanzas como «pendiente de integración visual». La inspección de la rama actual encontró pantallas y conexiones de ViewModel/Repository en ese módulo. La existencia estática no se presenta como QA aprobada.
+## 1. Resumen del paquete de correcciones
 
-## Implementación encontrada
+Se aplicaron cambios de código para las dos fases solicitadas, manteniendo Kotlin, Jetpack Compose, Material 3, ViewModels, repositorios y Room/SQLite. La base continúa con diez entidades y diez DAO; se agregaron campos a entidades existentes, sin incorporar una undécima tabla.
 
-- Inicio y alertas de fin pactado.
-- CRUD de propiedades y habitaciones, con archivado/reactivación.
-- Registro, búsqueda y edición de inquilinos.
-- Registro, edición, detalle y finalización de contratos.
-- Pantallas de rentas, cargos, abonos, corrección/anulación, garantías, gastos e informes.
-- Estado de cuenta, consulta de deuda, ocupación por fecha y evolución de seis meses.
-- Compartición de texto del estado de cuenta mediante `Intent.ACTION_SEND`.
-- Room con diez entidades, diez DAO y versión 3; migraciones 1→2 y 2→3 declaradas.
-- Pruebas unitarias e instrumentadas presentes.
+### Fase 1 · Estabilización
 
-## No acreditado
+- El resumen global de Inicio considera solo habitaciones de propiedades activas; los contratos vigentes se calculan con sus fechas efectivas.
+- La aplicación declara `android:allowBackup="false"` y excluye archivos, bases de datos y preferencias en las reglas de backup heredadas y actuales.
+- Al confirmar `fechaFinReal`, las rentas con vencimiento posterior se marcan `anulada=1`, se conservan como antecedente y se redistribuyen las aplicaciones FIFO en la misma transacción.
+- Las devoluciones quedan vinculadas al abono efectivo original. Se impide devolver más que el importe original; las devoluciones reducen el importe disponible para FIFO y aparecen como movimientos independientes.
+- No se admiten abonos ni devoluciones con fecha futura.
+- Después de devolver o aplicar una garantía, las modificaciones/anulaciones de cargos quedan bloqueadas para no reescribir una liquidación ya efectuada.
+- Operaciones de inmuebles con validación y escritura dentro de transacciones; `ViewModelOperaciones` serializa operaciones de Finanzas, gestiona cancelación y errores, y evita dobles ejecuciones concurrentes.
+- Room pasa de v3 a v4 con migración incremental; `exportSchema=true` y KSP `room.schemaLocation` quedan configurados.
 
-- `assembleDebug` y `assembleRelease` en entorno limpio.
-- Ejecución de `testDebugUnitTest` y `connectedDebugAndroidTest`.
-- Pruebas en API 24 y una API superior.
-- Funcionamiento de todos los procesos en modo avión.
-- Mediciones p95 de RNF03.
-- Auditoría completa de accesibilidad RNF07.
-- Validación con dos dispositivos/configuraciones RNF13.
-- APK final instalado y probado / GitHub Release.
-- Revisión cruzada de todos los PR y contribución demostrable de los cinco integrantes.
+### Fase 2 · Requisitos funcionales
 
-## Hallazgos confirmados por inspección estática
+| RF | Cobertura de código incorporada o verificada | Límite/estado de QA |
+|---|---|---|
+| RF03 | Disponibilidad puntual desde fecha de inicio elegida, consultada con contratos y fecha en DAO. | QA de límites de fecha pendiente. |
+| RF05 | Validación transaccional de habitación, propiedad, inquilino e intervalos; se admite un inicio futuro después del fin real confirmado. | Un fin pactado no libera la habitación por RN04. QA pendiente. |
+| RF12 | Consulta por propiedad/fecha y resumen global sin propiedades archivadas. | QA pendiente. |
+| RF13 | Deuda por fecha de corte y propiedad; incluye pagos y devoluciones hasta el corte. | Los cargos se leen con su valor actual; no hay versiones históricas de cargos. QA pendiente. |
+| RF14 | Cobros efectivos, devoluciones y aplicaciones internas de garantía se consultan y muestran por separado. | QA pendiente. |
+| RF16 | Resultado operativo y desglose de gastos por categoría. | QA de conciliación pendiente. |
+| RF17 | Alertas de obligaciones vencidas y contratos próximos al fin pactado. | QA de fechas/umbrales pendiente. |
+| RF19 | Compartir estado de cuenta y constancia individual de abono efectivo con chooser Android. | Prueba del chooser/dispositivos pendiente. |
+| RF20 | Rango mensual inclusivo elegido por el usuario; consultas por mes de ocupación y deuda. | Las ediciones antiguas de cargos/gastos no se reconstruyen. QA pendiente. |
+| RF22 | Gráfico Compose comparativo de gastos y resultado por rango, incluyendo resultados negativos. | Auditoría visual y accesibilidad pendiente. |
 
-| ID | Hallazgo | Impacto | Trabajo relacionado |
-|---|---|---|---|
-| F01 | `InicioScreen.kt` cuenta habitaciones de todas las propiedades cuando el filtro es «Todas», mientras `propiedades` corresponde a propiedades activas. Las habitaciones de propiedades archivadas pueden entrar en el total global. | Métrica de ocupación potencialmente incorrecta. | PBT01 / PB01 / PB12 |
-| F02 | `AndroidManifest.xml` declara `android:allowBackup="true"`; los XML de respaldo no acreditan exclusiones específicas. Documentación previa afirmaba respaldo desactivado. | Exposición potencial de datos personales en backup. | PBT02 / RNF04 / RNF05 |
-| F03 | `RentaCuartoDatabase.kt` define `exportSchema = false`. | No se versionan esquemas JSON para auditoría formal de migraciones. | PBT03 / RNF13 |
-| F04 | `AlertasScreen.kt` filtra contratos próximos al fin pactado con umbrales 7/15/30/60 días; no se ve allí alerta de rentas vencidas. | RF17 solo parcialmente acreditado. | PB17 |
-| F05 | `InformesScreen.kt` comparte el estado de cuenta; no se localizó una acción separada para constancia de abono. | RF19 parcial. | PB19 |
-| F06 | La evolución de seis meses muestra barras de cobros/gastos y texto de resultado; no hay selector de rango en esa sección ni gráfico explícito de resultados comparados. | RF20/RF22 parciales. | PB20/PB22 |
-| F07 | Consultas de deuda usan cargos vigentes actuales y fechas de movimientos; no reconstruyen versiones históricas de cargos editados. | No equivale a auditoría temporal. | PB13/PB20/PBT07 |
-| F08 | Cargos/gastos se editan en el registro actual; los abonos tienen corrección trazable por anulación y nueva fila. | Nivel de historial desigual entre tipos de movimiento. | PBT07 / PB15 / PB21 |
-| F09 | La validación contractual es conservadora cuando hay contrato sin fin real, incluso ante un nuevo inicio futuro. | Limita agenda de contratos futuros no solapados. | PB03 / PB05 |
+Los RF preexistentes continúan en el código. La matriz normativa y el backlog se actualizaron; ningún RF se considera **aceptado** solo por encontrar su implementación.
 
-## Contradicciones documentales corregidas en este paquete
+## 2. Cambios de Room y migraciones
 
-- README declaraba Grupo 10 al inicio y Grupo 6 en la sección de equipo. El README actualizado omite un número no confirmado; la asignación del equipo queda en su documento específico.
-- La matriz RF y el estado antiguo decían que varias pantallas financieras no existían, aunque hay `CobrosScreen`, `GarantiasScreen`, `GastosScreen`, `InformesScreen` y `EconomiaViewModels.kt`.
-- `docs/04` y `docs/09` describían Room v2; el código está en v3.
-- La guía final afirmaba backup desactivado; el manifiesto observado conserva `allowBackup=true`.
-- La documentación antigua describía RF19/RF20 como sin pantalla; ahora se clasifican por la implementación real y sus brechas.
+- Room v4, diez entidades, diez DAO.
+- v1→v2: tablas económicas y relaciones.
+- v2→v3: columna `propiedades.activa`.
+- v3→v4: columna `rentas.anulada`; `abonos.abono_referencia_id` con FK autoreferenciada; reconstrucción de `aplicaciones_abono` para preservar la FK hacia abonos mientras se amplía la tabla.
+- No se utiliza migración destructiva.
+- La exportación de esquemas está habilitada y KSP apunta a `app/schemas`. **Los JSON del esquema todavía no se generaron**, porque no fue posible ejecutar KSP/Gradle en este entorno.
 
-## Pendientes priorizados
+## 3. Validaciones realizadas y no realizadas
 
-1. P0: definir y corregir política de respaldo Android; corregir resumen global de ocupación; compilar y ejecutar las pruebas.
-2. P1: habilitar exportación de esquema Room; validar RF03/RF05, deuda histórica, alerta de obligaciones vencidas, desglose económico, constancia de abono y gráficos; medir RNF03 y revisar RNF07/RNF13.
-3. P2: consolidar CI, contribuciones, herramientas y artefactos de gestión; preparar Release únicamente después de QA.
+### Realizadas en este entorno
 
-El detalle accionable está en `BACKLOG.md`; los estados por requisito están en RF/RNF.
+- Integridad del ZIP original: extracción sin errores.
+- Contraste documental con el UML incluido y las matrices RF/RN/RNF.
+- Inspección estática de las clases modificadas y sus llamadas UI → ViewModel → Repository → DAO/Room.
+- Simulación Python/SQLite de la migración 3→4: se comprobó que un abono preexistente y su aplicación se conservan, que la referencia autoreferenciada acepta el cobro original y rechaza un ID inexistente, y que `PRAGMA foreign_key_check` no reporta inconsistencias.
+- Comprobación XML bien formado de manifiesto y recursos, más revisión de `allowBackup=false` y de exclusiones.
+- Se añadieron o ampliaron pruebas unitarias e instrumentadas para rango mensual, disponibilidad, contratos futuros no solapados tras cierre real, abonos futuros, devoluciones, cierre contractual, garantía y migración v1→v4.
+
+### No ejecutadas / no acreditadas
+
+- `assembleDebug`, `assembleRelease`, `testDebugUnitTest`, `connectedDebugAndroidTest` y KSP no se pudieron ejecutar.
+- No se instaló la app en API 24 ni en otra versión Android.
+- No se probó Auto Backup/device transfer sobre dispositivos físicos o emuladores.
+- No se midió RNF03 (30 aperturas, p95) ni se completó auditoría RNF07/TalkBack.
+- No se pudo comprobar visualmente cada flujo Compose en runtime.
+
+**Causa:** el entorno no tiene Android SDK; el wrapper Gradle intentó descargar Gradle 9.6, pero la resolución DNS de `services.gradle.org` falló. No se inventan resultados de compilación o pruebas.
+
+## 4. Pendientes reales
+
+1. Ejecutar KSP/Gradle en un entorno con JDK, Android SDK 37 y acceso a la distribución Gradle; generar y guardar `app/schemas/com.rentacuarto.data.local.RentaCuartoDatabase/4.json` y el snapshot anterior generado por Room.
+2. Ejecutar la suite unitaria e instrumentada completa, resolver cualquier fallo y guardar reportes.
+3. Validar migración real con datos representativos Room v1/v2/v3 a v4; la simulación SQLite no reemplaza `Room`/SQLite en Android.
+4. Probar API 24 y una API superior, backup/transfer, modo avión, accesibilidad y rendimiento del dispositivo de referencia RNF02/RNF03/RNF07/RNF13.
+5. Confirmar si se requiere historial inmutable de cambios en cargos/gastos y bitácora detallada por evento para garantías. El modelo UML vigente usa diez entidades y no ofrece esas versiones; no se añadió una tabla no aprobada.
+6. Preparar APK/Release solo después de QA.
+7. La política actual deshabilita el respaldo automático. Si el producto requiere restauración o traslado de datos, definir un mecanismo explícito y protegido como alcance aparte.
+
+## 5. Estado de aceptación
+
+La implementación estática del código modificado cubre los flujos funcionales identificados en RF01–RF22, con las limitaciones de datos históricos descritas. La cobertura **22/22 no equivale a aceptación**: los criterios de aceptación y RNF medibles siguen pendientes de ejecución en un entorno Android. Ver `docs/06_TRAZABILIDAD_RF.md`, `docs/16_TRAZABILIDAD_RNF.md`, `BACKLOG.md` y `docs/17_AUDITORIA_INTEGRAL.md`.

@@ -5,17 +5,21 @@ import androidx.lifecycle.viewModelScope
 import com.rentacuarto.data.local.entity.*
 import com.rentacuarto.data.repository.*
 import com.rentacuarto.util.DineroUtils
+import com.rentacuarto.util.PeriodosUtils
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import java.time.YearMonth
-import com.rentacuarto.util.PeriodosUtils
+import java.time.format.DateTimeParseException
 
-/** Los errores se muestran al usuario; no se hacen llamadas falsas para aumentar 'usages'. */
+/** Estado y exclusión mutua para evitar dobles envíos por taps repetidos. */
 open class ViewModelOperaciones : ViewModel() {
     private val _mensaje = MutableStateFlow("")
     val mensaje: StateFlow<String> = _mensaje.asStateFlow()
@@ -23,12 +27,19 @@ open class ViewModelOperaciones : ViewModel() {
     val ocupado: StateFlow<Boolean> = _ocupado.asStateFlow()
     private val _revision = MutableStateFlow(0)
     val revision: StateFlow<Int> = _revision.asStateFlow()
+    private val operacionMutex = Mutex()
 
     fun limpiarMensaje() { _mensaje.value = "" }
+    protected fun informarError(mensaje: String) { _mensaje.value = mensaje }
+
+    protected fun mensajeError(error: Exception, fallback: String): String =
+        if (error is DateTimeParseException) {
+            "Revisa el formato: usa AAAA-MM-DD para fechas y AAAA-MM para periodos."
+        } else error.message ?: fallback
 
     protected fun ejecutar(exito: String, bloque: suspend () -> Unit) {
-        if (_ocupado.value) return
-        viewModelScope.launch {
+        if (!operacionMutex.tryLock()) return
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             _ocupado.value = true
             try {
                 bloque()
@@ -37,15 +48,16 @@ open class ViewModelOperaciones : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _mensaje.value = e.message ?: "No se pudo completar la operación."
+                _mensaje.value = mensajeError(e, "No se pudo completar la operación.")
             } finally {
                 _ocupado.value = false
+                operacionMutex.unlock()
             }
         }
     }
 }
 
-/** Conecta CobrosRepository a pantallas reales de rentas, cargos, pagos y garantías. */
+/** Operaciones de rentas, cargos, abonos, devoluciones y garantías. */
 class CobrosViewModel(private val repo: CobrosRepository) : ViewModelOperaciones() {
     fun rentas(contratoId: Int): Flow<List<RentaEntity>> = repo.listarRentas(contratoId)
     fun cargos(rentaId: Int): Flow<List<CargoServicioEntity>> = repo.listarCargos(rentaId)
@@ -82,6 +94,10 @@ class CobrosViewModel(private val repo: CobrosRepository) : ViewModelOperaciones
     fun anularAbono(id: Int) = ejecutar("Abono anulado y saldos recalculados.") {
         repo.anularAbono(id)
     }
+    fun registrarDevolucion(id: Int, fecha: String, monto: String, medio: String) =
+        ejecutar("Devolución registrada y aplicaciones recalculadas.") {
+            repo.registrarDevolucion(id, fecha.trim(), DineroUtils.convertirACentimos(monto), medio)
+        }
     fun recibirGarantia(contratoId: Int, monto: String) = ejecutar("Recepción registrada.") {
         repo.registrarRecepcionGarantia(contratoId, DineroUtils.convertirACentimos(monto))
     }
@@ -96,19 +112,24 @@ class CobrosViewModel(private val repo: CobrosRepository) : ViewModelOperaciones
 class GastosViewModel(private val repo: GastosRepository) : ViewModelOperaciones() {
     private val _resultado = MutableStateFlow<GastosRepository.ResultadoMensual?>(null)
     val resultado: StateFlow<GastosRepository.ResultadoMensual?> = _resultado.asStateFlow()
+    private var consultaResultadoJob: Job? = null
+
     fun gastos(propiedadId: Int): Flow<List<GastoEntity>> = repo.listar(propiedadId)
 
     fun actualizarResultado(propiedadId: Int, periodo: String) {
-        viewModelScope.launch {
+        consultaResultadoJob?.cancel()
+        _resultado.value = null
+        consultaResultadoJob = viewModelScope.launch {
             try {
                 _resultado.value = repo.resultadoMensual(propiedadId, periodo)
             } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { _resultado.value = null }
+            catch (e: Exception) { informarError(mensajeError(e, "No se pudo consultar el resultado económico.")) }
         }
     }
+
     fun guardar(id: Int, propiedadId: Int, fecha: String, categoria: String,
                 descripcion: String, monto: String, periodo: String) = ejecutar("Gasto guardado.") {
-        java.time.YearMonth.parse(periodo) // validar antes de guardar para no mostrar éxito parcial
+        YearMonth.parse(periodo)
         repo.guardar(id, propiedadId, fecha.trim(), categoria, descripcion,
             DineroUtils.convertirACentimos(monto))
         _resultado.value = repo.resultadoMensual(propiedadId, periodo)
@@ -119,63 +140,104 @@ class GastosViewModel(private val repo: GastosRepository) : ViewModelOperaciones
     }
 }
 
-/** Informes de lectura; el estado se deriva de los repositorios, no se persiste duplicado. */
+/** Informes y alertas derivados de movimientos Room, con rango mensual seleccionable. */
 class ConsultasViewModel(
     private val consultas: ConsultasRepository,
     private val gastos: GastosRepository
 ) : ViewModelOperaciones() {
-    data class MesComparado(val periodo: String, val ocupadas: Int, val total: Int,
-        val ingresosCent: Long, val gastosCent: Long, val resultadoCent: Long)
+    data class MesComparado(
+        val periodo: String,
+        val ocupadas: Int,
+        val total: Int,
+        val ingresosCent: Long,
+        val devolucionesCent: Long,
+        val gastosCent: Long,
+        val resultadoCent: Long,
+        val deudaVencidaCent: Long
+    )
 
     data class Informe(
         val contratoId: Int,
         val habitacionId: Int,
         val inquilinoId: Int,
+        val desdePeriodo: String,
+        val hastaPeriodo: String,
         val ocupacion: ConsultasRepository.Ocupacion,
         val resultado: GastosRepository.ResultadoMensual,
         val deudas: List<ConsultasRepository.DeudaVencida>,
         val movimientos: List<ConsultasRepository.MovimientoCuenta>,
         val abonosEfectivos: List<AbonoEntity>,
+        val movimientosCobro: List<AbonoEntity>,
         val historialHabitacion: List<ContratoEntity>,
         val historialInquilino: List<ContratoEntity>,
         val evolucion: List<MesComparado>
     )
+
     private val _avisoCierre = MutableStateFlow<ConsultasRepository.AvisoCierre?>(null)
     val avisoCierre: StateFlow<ConsultasRepository.AvisoCierre?> = _avisoCierre.asStateFlow()
+    private val _deudasAlerta = MutableStateFlow<List<ConsultasRepository.DeudaVencida>>(emptyList())
+    val deudasAlerta: StateFlow<List<ConsultasRepository.DeudaVencida>> = _deudasAlerta.asStateFlow()
+    private var alertaJob: Job? = null
+    private var informeJob: Job? = null
 
     fun revisarCierre(contratoId: Int) {
         _avisoCierre.value = null
         viewModelScope.launch {
             try { _avisoCierre.value = consultas.avisoCierre(contratoId) }
             catch (e: CancellationException) { throw e }
-            catch (_: Exception) { _avisoCierre.value = null }
+            catch (e: Exception) { informarError(mensajeError(e, "No se pudo revisar el cierre.")) }
+        }
+    }
+
+    fun cargarDeudasAlerta(fechaIso: String) {
+        alertaJob?.cancel()
+        _deudasAlerta.value = emptyList()
+        alertaJob = viewModelScope.launch {
+            try { _deudasAlerta.value = consultas.deudasVencidas(fechaIso) }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { informarError(mensajeError(e, "No se pudieron consultar las deudas vencidas.")) }
         }
     }
 
     private val _informe = MutableStateFlow<Informe?>(null)
     val informe: StateFlow<Informe?> = _informe.asStateFlow()
+
     fun consultar(propiedadId: Int, fecha: String, periodo: String,
-                 contratoId: Int, habitacionId: Int, inquilinoId: Int) =
-        ejecutar("Consultas actualizadas.") {
-            val ocupacion = consultas.ocupacion(propiedadId, fecha.trim())
-            val resultado = gastos.resultadoMensual(propiedadId, periodo.trim())
-            val deudas = consultas.deudasVencidas(fecha.trim())
-            val movimientos = if (contratoId > 0) consultas.estadoCuenta(contratoId) else emptyList()
-            val abonos = consultas.abonosEfectivos(propiedadId, periodo.trim())
-            val historialHabitacion = if (habitacionId > 0)
-                consultas.historialHabitacion(habitacionId).first() else emptyList()
-            val historialInquilino = if (inquilinoId > 0)
-                consultas.historialInquilino(inquilinoId).first() else emptyList()
-            // Seis meses ordenados: sencillo de probar sin Android.
-            val evolucion = PeriodosUtils.ultimosSeis(periodo.trim()).map { textoMes ->
-                val mes = YearMonth.parse(textoMes)
-                val ocupacionMes = consultas.ocupacion(propiedadId, mes.atEndOfMonth().toString())
-                val resumenMes = gastos.resultadoMensual(propiedadId, textoMes)
-                MesComparado(textoMes, ocupacionMes.ocupadas, ocupacionMes.total,
-                    resumenMes.abonosEfectivosCent, resumenMes.gastosCent, resumenMes.resultadoCent)
-            }
-            _informe.value = Informe(contratoId, habitacionId, inquilinoId,
-                ocupacion, resultado, deudas, movimientos,
-                abonos, historialHabitacion, historialInquilino, evolucion)
+                  desdePeriodo: String, hastaPeriodo: String,
+                  contratoId: Int, habitacionId: Int, inquilinoId: Int) {
+        informeJob?.cancel()
+        _informe.value = null
+        informeJob = viewModelScope.launch {
+            try {
+                val ocupacion = consultas.ocupacion(propiedadId, fecha.trim())
+                val resultado = gastos.resultadoMensual(propiedadId, periodo.trim())
+                val deudas = consultas.deudasVencidas(fecha.trim(), propiedadId)
+                val movimientos = if (contratoId > 0) consultas.estadoCuenta(contratoId) else emptyList()
+                val abonos = consultas.abonosEfectivos(propiedadId, periodo.trim())
+                val movimientosCobro = consultas.movimientosCobro(propiedadId, periodo.trim())
+                val historialHabitacion = if (habitacionId > 0)
+                    consultas.historialHabitacion(habitacionId).first() else emptyList()
+                val historialInquilino = if (inquilinoId > 0)
+                    consultas.historialInquilino(inquilinoId).first() else emptyList()
+                val evolucion = PeriodosUtils.rango(desdePeriodo.trim(), hastaPeriodo.trim()).map { textoMes ->
+                    val mes = YearMonth.parse(textoMes)
+                    val corteMes = mes.atEndOfMonth().toString()
+                    val ocupacionMes = consultas.ocupacion(propiedadId, corteMes)
+                    val resumenMes = gastos.resultadoMensual(propiedadId, textoMes)
+                    val movimientosMes = consultas.movimientosCobro(propiedadId, textoMes)
+                    val devolucionesMes = movimientosMes.filter { it.origen == "DEVOLUCION" }
+                        .fold(0L) { total, item -> Math.addExact(total, item.montoCent) }
+                    val deudaMes = consultas.deudasVencidas(corteMes, propiedadId)
+                        .fold(0L) { total, item -> Math.addExact(total, item.saldoVencidoCent) }
+                    MesComparado(textoMes, ocupacionMes.ocupadas, ocupacionMes.total,
+                        resumenMes.abonosEfectivosCent, devolucionesMes, resumenMes.gastosCent,
+                        resumenMes.resultadoCent, deudaMes)
+                }
+                _informe.value = Informe(contratoId, habitacionId, inquilinoId,
+                    desdePeriodo, hastaPeriodo, ocupacion, resultado, deudas, movimientos,
+                    abonos, movimientosCobro, historialHabitacion, historialInquilino, evolucion)
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { informarError(mensajeError(e, "No se pudo actualizar el informe.")) }
         }
+    }
 }

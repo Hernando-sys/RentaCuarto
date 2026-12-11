@@ -125,7 +125,7 @@ fun AppNavigation() {
                 contratosVM, onVerPropiedades = { navController.navigate(Routes.Propiedades.ruta) },
                 onVerContratos = { navController.navigate(Routes.Contratos.ruta) },
                 onVerAlertas = { navController.navigate(Routes.Alertas.ruta) }) }
-            composable(Routes.Alertas.ruta) { AlertasScreen(contratosVM, inquilinosVM,
+            composable(Routes.Alertas.ruta) { AlertasScreen(contratosVM, inquilinosVM, consultasVM,
                 onContrato = { navController.navigate(Routes.DetalleContrato.crearRuta(it)) }) }
             composable(Routes.Propiedades.ruta) { PropiedadesScreen(propiedadesVM,
                 onCrear = { navController.navigate(Routes.CrearPropiedad.ruta) },
