@@ -2,7 +2,7 @@
 
 **Aplicación Android local para administrar propiedades residenciales, habitaciones, inquilinos, contratos y movimientos económicos de alquiler.**
 
-Versión declarada del proyecto: **1.0.0**. Estado de validación: **pendiente de ejecución y acreditación de QA Android**.
+Versión declarada del proyecto: **1.1.0** (versionCode 4). Estado de validación: **pendiente de ejecución y acreditación de QA Android**.
 
 Proyecto académico de Desarrollo de Sistemas Móviles · UNMSM · Facultad de Ingeniería de Sistemas e Informática · 2026.
 
@@ -10,7 +10,7 @@ Proyecto académico de Desarrollo de Sistemas Móviles · UNMSM · Facultad de I
 
 RentaCuarto está dirigida a un único actor operativo: el propietario/administrador. El inquilino es un dato del contrato; no tiene cuenta ni sesión dentro de la aplicación. El producto funciona localmente con Room/SQLite y no requiere un servidor ni conexión permanente a Internet.
 
-La versión inspeccionada contiene los módulos de Inicio, Alertas, Propiedades, Habitaciones, Inquilinos, Contratos y Finanzas. Finanzas incluye pantallas para rentas, cargos, abonos, garantías, gastos e informes. La existencia de esas pantallas y clases no equivale a que los requisitos estén probados o aceptados.
+La versión 1.1.0 mantiene el alcance y contiene los módulos de Inicio, Alertas, Propiedades, Habitaciones, Inquilinos, Contratos y Finanzas. Finanzas incluye pantallas para rentas, cargos, abonos, garantías, gastos e informes. La existencia de esas pantallas y clases no equivale a que los requisitos estén probados o aceptados.
 
 ## Estado de calidad conocido
 
@@ -30,6 +30,8 @@ La versión inspeccionada contiene los módulos de Inicio, Alertas, Propiedades,
 3. Sincroniza Gradle con el JDK compatible con la versión de AGP y Gradle declarada en el proyecto.
 4. Instala el SDK Android correspondiente a `compileSdk` (37) y crea un emulador o conecta un dispositivo con API 24 o superior.
 5. Ejecuta primero Debug. La variante Debug utiliza el identificador `com.rentacuarto.debug` y puede cargar datos ficticios desde `app/src/debug/`.
+
+El workflow `.github/workflows/android-ci.yml` automatiza build, pruebas unitarias y una ejecución instrumentada en emulador API 35 cuando se active en GitHub Actions. No se incluye un run aprobado en este paquete.
 
 Comandos orientativos:
 
@@ -92,4 +94,4 @@ El paquete incorpora correcciones para ocupación global, respaldo, cierre contr
 
 ## Equipo
 
-La distribución de responsabilidades planificada se describe en [`docs/11_EQUIPO_Y_GESTION.md`](docs/11_EQUIPO_Y_GESTION.md). No se debe presentar esa planificación como prueba de autoría: la contribución real requiere commits, PR, revisiones o entregables atribuibles.
+Proyecto del **Grupo 6**. La responsabilidad funcional de los cinco integrantes y la matriz de revisión cruzada se documentan en [`docs/11_EQUIPO_Y_GESTION.md`](docs/11_EQUIPO_Y_GESTION.md). El historial Git disponible se presenta por separado: no se asigna autoría histórica por módulo sin commits, PR, reviews o entregables atribuibles.

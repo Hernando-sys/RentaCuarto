@@ -1,4 +1,4 @@
-# 03 · Arquitectura técnica implementada
+# 03 · Arquitectura técnica implementada · versión 1.1.0
 
 ## 1. Vista general
 
@@ -42,7 +42,7 @@ El diagrama representa la estructura observada. No debe agregarse una capa «Use
 - `ContratosViewModel`: contratos, registro, edición y finalización.
 - `EconomiaViewModels.kt`: `CobrosViewModel`, `GastosViewModel`, `ConsultasViewModel` y `ViewModelOperaciones`.
 
-Los ViewModels exponen flujos/estado a Compose y ejecutan tareas con corrutinas. `ViewModelOperaciones` centraliza mensajes, estado ocupado, ejecución y manejo de errores para operaciones económicas. Algunas consultas concretas capturan excepciones y dejan el resultado vacío/nulo; debe verificarse que el usuario reciba feedback suficiente en todos los casos.
+Los ViewModels exponen flujos/estado a Compose y ejecutan tareas con corrutinas. `ViewModelOperaciones` centraliza mensajes, estado ocupado, exclusión mutua mediante `Mutex` y manejo de cancelaciones/errores. Las consultas de informe, alertas y aviso de cierre cancelan trabajos anteriores; `GastosViewModel` invalida una consulta pendiente antes de modificar gastos para evitar publicar un resumen obsoleto. Algunas consultas concretas capturan excepciones y dejan el resultado vacío/nulo; debe verificarse que el usuario reciba feedback suficiente en todos los casos.
 
 ## 4. Repositorios y responsabilidades
 
@@ -108,4 +108,4 @@ La generación es **bajo demanda**, no un proceso automático mensual. Al finali
 
 ## 9. Dependencias
 
-Las versiones se mantienen en `gradle/libs.versions.toml`; el módulo y SDK en `app/build.gradle.kts`; wrapper en `gradle/wrapper/`. No duplicar números de versiones de dependencias en esta guía; minSdk 24 y compile/target SDK 37 están definidos en `app/build.gradle.kts`. La compilación y las pruebas Android no se acreditan en este paquete por falta de Android SDK y descarga de Gradle en el entorno.
+Las versiones se mantienen en `gradle/libs.versions.toml`; el módulo y SDK en `app/build.gradle.kts`; wrapper en `gradle/wrapper/`. No duplicar números de versiones de dependencias en esta guía; minSdk 24 y compile/target SDK 37 están definidos en `app/build.gradle.kts`. El workflow de build/unitarios/instrumentadas está definido en `.github/workflows/android-ci.yml`, pero aún no tiene una ejecución acreditada. La compilación y las pruebas Android no se acreditan en este paquete por falta de Android SDK, adb y distribución Gradle 9.6 en el entorno de edición.

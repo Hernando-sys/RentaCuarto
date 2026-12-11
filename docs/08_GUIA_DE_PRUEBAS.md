@@ -11,6 +11,7 @@ Este documento define procedimientos; **no reporta resultados aprobados**. La ej
 Archivos observados:
 - `CalculosCobrosTest.kt`
 - `CalculosEconomicosAdicionalTest.kt`
+- `CategoriasGastoTest.kt`
 - `DineroUtilsTest.kt`
 - `PeriodosUtilsTest.kt`
 - `ReglasContratoTest.kt`
@@ -31,7 +32,7 @@ Archivos observados:
 - `RentaCuartoDatabaseTest.kt`
 - `ValidacionesNegocioTest.kt`
 
-Las pruebas instrumentadas necesitan emulador/teléfono conectado. La existencia de las clases no equivale a ejecución.
+Las pruebas instrumentadas necesitan emulador/teléfono conectado. La existencia de las clases no equivale a ejecución. El workflow `.github/workflows/android-ci.yml` automatiza build, unitarios e instrumentados en un emulador API 35 cuando se ejecute en GitHub Actions.
 
 ## 3. Criterios de aceptación del UML
 
@@ -67,6 +68,9 @@ Las pruebas instrumentadas necesitan emulador/teléfono conectado. La existencia
 | M13 | Compartir estado de cuenta desde Android. | Chooser nativo comparte texto correcto y sin datos innecesarios. |
 | M14 | Repetir procesos principales en modo avión y reiniciar app. | Sin pérdida de datos ni dependencia de red. |
 | M15 | Instalar/ejecutar en API 24 y otra API superior. | Sin cierres inesperados ni errores de compatibilidad. |
+| M16 | Registrar, corregir y devolver un abono; intentar devolver más del original. | Devolución enlazada, acumulado limitado, FIFO actualizado y exceso rechazado. |
+| M17 | Cambiar rápidamente filtros de informes y abrir avisos de cierre de distintos contratos. | Solo se presenta el resultado de la solicitud más reciente; no se muestra estado obsoleto. |
+| M18 | Finalizar contrato y revisar rentas posteriores. | Rentas posteriores al fin real quedan anuladas y conservadas; no incrementan deuda. |
 
 ## 5. Escenarios límite obligatorios
 
@@ -89,8 +93,9 @@ Las pruebas instrumentadas necesitan emulador/teléfono conectado. La existencia
 | R05 | `EconomiaRegresionTest.cerrarContratoAnulaRentasPosterioresYRedistribuyeAbonos` | Al cerrar se anulan rentas posteriores sin borrarlas y se recalculan aplicaciones. |
 | R06 | `EconomiaRegresionTest.garantiaPactadaNoEsCobroYLiquidacionRespetaMontoRecibido` | No se pueden modificar cargos después de liquidar la garantía. |
 | R07 | `MigracionV1aV4Test.migrarArchivoV1ConservaContratosYCreaGarantiaPactada` | Se registra la cadena de migraciones v1→v4 y aparecen las nuevas columnas. |
-| R08 | `PeriodosUtilsTest.rangoEsInclusivoYOrdenado` | El rango mensual incluye ambos extremos y mantiene orden cronológico. |
+| R08 | `PeriodosUtilsTest.rangoIncluyeAmbosExtremos` | El rango mensual incluye ambos extremos y mantiene orden cronológico. |
 | R09 | `MigracionV1aV4Test.migrarDesdeV3ConservaCobrosAplicacionesYPermiteDevolucion` | La migración v3→v4 conserva abonos y aplicaciones; la nueva relación de devolución respeta las claves foráneas. |
+| R10 | `CategoriasGastoTest` | La UI y el Repository utilizan el mismo catálogo RN13 con seis categorías únicas y rechazan valores externos. |
 
 La migración v3→v4 se simuló adicionalmente con SQLite en el entorno de trabajo: se comprobó conservación de un abono y su aplicación, FK válida y rechazo de una referencia inexistente. Esta simulación no sustituye ejecutar Room en Android.
 
@@ -107,8 +112,8 @@ Usar `docs/16_TRAZABILIDAD_RNF.md` como matriz principal. Como mínimo:
 
 ## 8. Registro de evidencias
 
-| Fecha | ID | Dispositivo/API | Build/commit | Entrada | Resultado esperado | Resultado observado | Evidencia | Responsable |
+| Fecha | ID | Dispositivo/API | Build/commit | Entrada | Resultado esperado | Resultado observado | Evidencia | Responsable funcional |
 |---|---|---|---|---|---|---|---|---|
-| Pendiente | — | — | — | — | — | No ejecutado | — | Por asignar |
+| Sin ejecución acreditada | M01–M18 / CA01–CA10 / R01–R10 | Requiere Android API 24+ y segundo dispositivo/API | Build/commit externo pendiente | Casos de esta guía | Según cada criterio | No ejecutado en el entorno de edición | A adjuntar desde Android Studio/Actions | Responsables y revisores según `docs/11_EQUIPO_Y_GESTION.md` |
 
 No marcar `Aprobado` sin log/captura/resultados exportados. Si falla, registrar incidencia, commit correctivo y repetir el caso y su regresión.

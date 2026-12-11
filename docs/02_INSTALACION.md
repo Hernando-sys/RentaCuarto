@@ -4,7 +4,7 @@
 
 - Android Studio compatible con la cadena de Android Gradle Plugin (AGP) y Gradle declarada en el repositorio.
 - Android SDK API 37 para `compileSdk` y `targetSdk`.
-- Gradle JDK compatible con el wrapper y AGP del proyecto; no cambiar la versión por ensayo sin coordinar con el equipo.
+- JDK 25 para Gradle: `gradle/gradle-daemon-jvm.properties` fija `toolchainVersion=25`; el plugin Foojay puede aprovisionarlo si el entorno lo permite. Android Studio debe usar la configuración Gradle JDK compatible con el wrapper 9.6.0 y AGP 9.5.2.
 - Emulador o dispositivo Android API 24 o superior.
 - Internet durante la primera sincronización para descargar dependencias. La aplicación instalada no requiere conexión para el núcleo local.
 
@@ -41,7 +41,7 @@ En Android Studio: **File → Open** → seleccionar la carpeta que contiene `se
 ./gradlew assembleRelease
 ```
 
-Las pruebas instrumentadas requieren dispositivo/emulador detectado por `adb devices`. Los comandos no acreditan resultados hasta que se ejecutan y se guarda su salida.
+Las pruebas instrumentadas requieren dispositivo/emulador detectado por `adb devices`. El workflow `.github/workflows/android-ci.yml` compila con SDK 37, ejecuta unitarios y ejecuta instrumentadas en emulador API 35. La definición del workflow no equivale a una ejecución aprobada; consultar GitHub Actions y guardar sus artefactos.
 
 ## Problemas frecuentes
 

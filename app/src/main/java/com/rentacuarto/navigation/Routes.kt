@@ -1,6 +1,6 @@
 package com.rentacuarto.navigation
 
-/** Navegación de módulos operativos y económicos de RentaCuarto v1.0.0. */
+/** Navegación de módulos operativos y económicos de RentaCuarto v1.1.0. */
 sealed class Routes(val ruta: String) {
     object Inicio : Routes("inicio")
     object Alertas : Routes("alertas")

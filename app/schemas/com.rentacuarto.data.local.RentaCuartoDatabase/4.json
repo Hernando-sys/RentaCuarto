@@ -1,0 +1,837 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 4,
+    "identityHash": "c4d71c8c282a62b83c9c4518acb7cf80",
+    "entities": [
+      {
+        "tableName": "propiedades",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nombre` TEXT NOT NULL, `direccion` TEXT NOT NULL, `tipo` TEXT NOT NULL, `notas` TEXT NOT NULL, `activa` INTEGER NOT NULL DEFAULT 1)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "direccion",
+            "columnName": "direccion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notas",
+            "columnName": "notas",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "activa",
+            "columnName": "activa",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "1"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "habitaciones",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `propiedad_id` INTEGER NOT NULL, `codigo` TEXT NOT NULL, `descripcion` TEXT NOT NULL, FOREIGN KEY(`propiedad_id`) REFERENCES `propiedades`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "propiedadId",
+            "columnName": "propiedad_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "codigo",
+            "columnName": "codigo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descripcion",
+            "columnName": "descripcion",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_habitaciones_propiedad_id",
+            "unique": false,
+            "columnNames": [
+              "propiedad_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_habitaciones_propiedad_id` ON `${TABLE_NAME}` (`propiedad_id`)"
+          },
+          {
+            "name": "index_habitaciones_propiedad_id_codigo",
+            "unique": true,
+            "columnNames": [
+              "propiedad_id",
+              "codigo"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_habitaciones_propiedad_id_codigo` ON `${TABLE_NAME}` (`propiedad_id`, `codigo`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "propiedades",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "propiedad_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "inquilinos",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nombres` TEXT NOT NULL, `dni` TEXT NOT NULL, `telefono` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombres",
+            "columnName": "nombres",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dni",
+            "columnName": "dni",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "telefono",
+            "columnName": "telefono",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_inquilinos_dni",
+            "unique": true,
+            "columnNames": [
+              "dni"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_inquilinos_dni` ON `${TABLE_NAME}` (`dni`)"
+          }
+        ]
+      },
+      {
+        "tableName": "contratos",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `habitacion_id` INTEGER NOT NULL, `inquilino_id` INTEGER NOT NULL, `fecha_inicio` TEXT NOT NULL, `fin_pactada` TEXT, `fin_real` TEXT, `primer_vencimiento` TEXT NOT NULL, `renta_mensual_cent` INTEGER NOT NULL, `n_garantia` INTEGER NOT NULL, `n_adelantadas` INTEGER NOT NULL, FOREIGN KEY(`habitacion_id`) REFERENCES `habitaciones`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`inquilino_id`) REFERENCES `inquilinos`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "habitacionId",
+            "columnName": "habitacion_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "inquilinoId",
+            "columnName": "inquilino_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaInicio",
+            "columnName": "fecha_inicio",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaFinPactada",
+            "columnName": "fin_pactada",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fechaFinReal",
+            "columnName": "fin_real",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "primerVencimiento",
+            "columnName": "primer_vencimiento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rentaMensualCent",
+            "columnName": "renta_mensual_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numeroRentasGarantia",
+            "columnName": "n_garantia",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numeroRentasAdelantadas",
+            "columnName": "n_adelantadas",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_contratos_habitacion_id",
+            "unique": false,
+            "columnNames": [
+              "habitacion_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_contratos_habitacion_id` ON `${TABLE_NAME}` (`habitacion_id`)"
+          },
+          {
+            "name": "index_contratos_inquilino_id",
+            "unique": false,
+            "columnNames": [
+              "inquilino_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_contratos_inquilino_id` ON `${TABLE_NAME}` (`inquilino_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "habitaciones",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "habitacion_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "inquilinos",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "inquilino_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "rentas",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `contrato_id` INTEGER NOT NULL, `periodo` TEXT NOT NULL, `fecha_vencimiento` TEXT NOT NULL, `renta_base_cent` INTEGER NOT NULL, `anulada` INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(`contrato_id`) REFERENCES `contratos`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contratoId",
+            "columnName": "contrato_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "periodo",
+            "columnName": "periodo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaVencimiento",
+            "columnName": "fecha_vencimiento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rentaBaseCent",
+            "columnName": "renta_base_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anulada",
+            "columnName": "anulada",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_rentas_contrato_id",
+            "unique": false,
+            "columnNames": [
+              "contrato_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_rentas_contrato_id` ON `${TABLE_NAME}` (`contrato_id`)"
+          },
+          {
+            "name": "index_rentas_contrato_id_periodo",
+            "unique": true,
+            "columnNames": [
+              "contrato_id",
+              "periodo"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_rentas_contrato_id_periodo` ON `${TABLE_NAME}` (`contrato_id`, `periodo`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "contratos",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "contrato_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "cargos_servicio",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `renta_id` INTEGER NOT NULL, `tipo` TEXT NOT NULL, `descripcion` TEXT NOT NULL, `monto_cent` INTEGER NOT NULL, `anulado` INTEGER NOT NULL, FOREIGN KEY(`renta_id`) REFERENCES `rentas`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rentaId",
+            "columnName": "renta_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descripcion",
+            "columnName": "descripcion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "montoCent",
+            "columnName": "monto_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_cargos_servicio_renta_id",
+            "unique": false,
+            "columnNames": [
+              "renta_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cargos_servicio_renta_id` ON `${TABLE_NAME}` (`renta_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "rentas",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "renta_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "abonos",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `contrato_id` INTEGER NOT NULL, `garantia_id` INTEGER, `abono_referencia_id` INTEGER, `fecha` TEXT NOT NULL, `monto_cent` INTEGER NOT NULL, `medio` TEXT NOT NULL, `origen` TEXT NOT NULL, `pagador` TEXT, `anulado` INTEGER NOT NULL, FOREIGN KEY(`contrato_id`) REFERENCES `contratos`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`garantia_id`) REFERENCES `garantias`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`abono_referencia_id`) REFERENCES `abonos`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contratoId",
+            "columnName": "contrato_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "garantiaId",
+            "columnName": "garantia_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "abonoReferenciaId",
+            "columnName": "abono_referencia_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "montoCent",
+            "columnName": "monto_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "medio",
+            "columnName": "medio",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origen",
+            "columnName": "origen",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pagador",
+            "columnName": "pagador",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_abonos_contrato_id",
+            "unique": false,
+            "columnNames": [
+              "contrato_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_abonos_contrato_id` ON `${TABLE_NAME}` (`contrato_id`)"
+          },
+          {
+            "name": "index_abonos_garantia_id",
+            "unique": false,
+            "columnNames": [
+              "garantia_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_abonos_garantia_id` ON `${TABLE_NAME}` (`garantia_id`)"
+          },
+          {
+            "name": "index_abonos_abono_referencia_id",
+            "unique": false,
+            "columnNames": [
+              "abono_referencia_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_abonos_abono_referencia_id` ON `${TABLE_NAME}` (`abono_referencia_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "contratos",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "contrato_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "garantias",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "garantia_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "abonos",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "abono_referencia_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "aplicaciones_abono",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `abono_id` INTEGER NOT NULL, `renta_id` INTEGER NOT NULL, `monto_cent` INTEGER NOT NULL, FOREIGN KEY(`abono_id`) REFERENCES `abonos`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`renta_id`) REFERENCES `rentas`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "abonoId",
+            "columnName": "abono_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rentaId",
+            "columnName": "renta_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "montoCent",
+            "columnName": "monto_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_aplicaciones_abono_abono_id",
+            "unique": false,
+            "columnNames": [
+              "abono_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_aplicaciones_abono_abono_id` ON `${TABLE_NAME}` (`abono_id`)"
+          },
+          {
+            "name": "index_aplicaciones_abono_renta_id",
+            "unique": false,
+            "columnNames": [
+              "renta_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_aplicaciones_abono_renta_id` ON `${TABLE_NAME}` (`renta_id`)"
+          },
+          {
+            "name": "index_aplicaciones_abono_abono_id_renta_id",
+            "unique": true,
+            "columnNames": [
+              "abono_id",
+              "renta_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_aplicaciones_abono_abono_id_renta_id` ON `${TABLE_NAME}` (`abono_id`, `renta_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "abonos",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "abono_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "rentas",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "renta_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "garantias",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `contrato_id` INTEGER NOT NULL, `pactado_cent` INTEGER NOT NULL, `recibido_cent` INTEGER NOT NULL, `devuelto_cent` INTEGER NOT NULL, `aplicado_cent` INTEGER NOT NULL, `cerrado` INTEGER NOT NULL, FOREIGN KEY(`contrato_id`) REFERENCES `contratos`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contratoId",
+            "columnName": "contrato_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pactadoCent",
+            "columnName": "pactado_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recibidoCent",
+            "columnName": "recibido_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "devueltoCent",
+            "columnName": "devuelto_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aplicadoCent",
+            "columnName": "aplicado_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cerrado",
+            "columnName": "cerrado",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_garantias_contrato_id",
+            "unique": true,
+            "columnNames": [
+              "contrato_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_garantias_contrato_id` ON `${TABLE_NAME}` (`contrato_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "contratos",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "contrato_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "gastos",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `propiedad_id` INTEGER NOT NULL, `categoria` TEXT NOT NULL, `fecha` TEXT NOT NULL, `descripcion` TEXT NOT NULL, `monto_cent` INTEGER NOT NULL, `anulado` INTEGER NOT NULL, FOREIGN KEY(`propiedad_id`) REFERENCES `propiedades`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "propiedadId",
+            "columnName": "propiedad_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoria",
+            "columnName": "categoria",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descripcion",
+            "columnName": "descripcion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "montoCent",
+            "columnName": "monto_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_gastos_propiedad_id",
+            "unique": false,
+            "columnNames": [
+              "propiedad_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_gastos_propiedad_id` ON `${TABLE_NAME}` (`propiedad_id`)"
+          },
+          {
+            "name": "index_gastos_propiedad_id_fecha",
+            "unique": false,
+            "columnNames": [
+              "propiedad_id",
+              "fecha"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_gastos_propiedad_id_fecha` ON `${TABLE_NAME}` (`propiedad_id`, `fecha`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "propiedades",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "propiedad_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c4d71c8c282a62b83c9c4518acb7cf80')"
+    ]
+  }
+}

@@ -36,14 +36,33 @@ Los 16 RNF no son todos requisitos de ejecución. RNF14 define la arquitectura t
 - **RNF13** requiere resultados de dos configuraciones/dispositivos; la presencia de archivos `.kt` no basta.
 - **RNF14–RNF16** son criterios de arquitectura y proceso documental/colaborativo, no funcionalidades de UI.
 
-## Registro de mediciones
+## Responsables de evidencia y revisión
 
-| ID RNF | Fecha | Dispositivo/API | Datos de prueba | Método | Resultado | Evidencia | Responsable |
-|---|---|---|---|---|---|---|---|
-| RNF01 | Pendiente | — | — | Instalación/ejecución | No ejecutado | — | Por asignar |
-| RNF02 | Pendiente | — | — | Inspección del dispositivo | No ejecutado | — | Por asignar |
-| RNF03 | Pendiente | — | 10 propiedades / 100 habitaciones / 24 meses | 30 aperturas; p95 | No medido | — | Por asignar |
-| RNF04–RNF16 | Pendiente | Según cada criterio | Según cada criterio | Ver matriz | Pendiente | — | Por asignar |
+La responsabilidad es funcional para coordinar la obtención de evidencia; no implica que la prueba se haya ejecutado.
+
+| RNF | Responsable de obtener evidencia | Revisor secundario | Estado a 11/12/2026 |
+|---|---|---|---|
+| RNF01–RNF05, RNF11–RNF12, RNF14 | Huanacuni Gomez Jean Carlos | Quispe Ñahui Alvaro Jesus; Kevin revisa integridad Room/económica | Configuración estática localizada; ejecución/mediciones pendientes según matriz. |
+| RNF06–RNF07, RNF10 | Contreras Peña Rodrigo | Tafur Ari Marco Alejandro | Auditoría de flujo, accesibilidad y mensajes pendiente. |
+| RNF08–RNF09 | Quispe Carbajal Kevin Hernando | Quispe Ñahui Alvaro Jesus | Tipo monetario, fechas ISO y desugaring localizados; pruebas de límites pendientes. |
+| RNF13 | Cada responsable funcional en su módulo; integración coordinada por Huanacuni Gomez Jean Carlos | Revisión cruzada según `docs/11_EQUIPO_Y_GESTION.md` | Tests presentes; ejecución Android y dos configuraciones no acreditadas. |
+| RNF15–RNF16 | Equipo completo; consolidación documental por Huanacuni Gomez Jean Carlos | Revisión del equipo completo | GitHub parcialmente verificable; artefactos externos Figma/Jira/BPMN no incluidos. |
+
+## Registro de mediciones y ejecución
+
+| ID RNF | Fecha / dispositivo | Método exigido | Resultado actual | Responsable funcional |
+|---|---|---|---|---|
+| RNF01 | Sin ejecución Android acreditada | Instalar y ejecutar flujos núcleo en API 24 y otra versión superior. | Pendiente de ejecución. | Huanacuni Gomez Jean Carlos |
+| RNF02 | Sin dispositivo de referencia acreditado | Registrar RAM 3 GB, resolución 720 × 1280, API y equipo. | No medido. | Huanacuni Gomez Jean Carlos |
+| RNF03 | Dataset de 10 propiedades, 100 habitaciones y 24 meses aún no medido | 30 aperturas; mediana, p95 y máximo; p95 ≤2 s. | No medido. | Tafur Ari Marco Alejandro |
+| RNF04–RNF05 | Sin ejecución en dispositivo acreditada | Reinicio de proceso, persistencia, modo avión y comportamiento de backup/transfer. | No ejecutado en Android. | Huanacuni Gomez Jean Carlos |
+| RNF06–RNF07 | Sin medición/auditoría acreditada | ≤5 interacciones; 48×48 dp; 16 sp; TalkBack y semántica. | No medido/auditado integralmente. | Contreras Peña Rodrigo |
+| RNF08–RNF09 | Pruebas fuente presentes, no ejecutadas | Casos de céntimos, desbordamiento, fecha ISO, API 24/25 y desugaring. | QA pendiente. | Quispe Carbajal Kevin Hernando |
+| RNF10 | Sin auditoría de todos los formularios | Revisión de idioma, validación y ausencia de mensajes técnicos al usuario. | No auditado integralmente. | Contreras Peña Rodrigo |
+| RNF11–RNF12 | Tests instrumentados presentes, no ejecutados | Duplicidad, solapamiento, atomicidad, rollback y migración Room. | QA pendiente. | Huanacuni Gomez Jean Carlos / Quispe Ñahui Alvaro Jesus |
+| RNF13 | Sin resultados de dos dispositivos/configuraciones | Ejecutar unitarios e instrumentados en al menos dos configuraciones y guardar logs. | No acreditado. | Equipo completo |
+| RNF14 | Stack identificado en build y código | Comparar Kotlin/Compose/Material3/ViewModel/Repository/Room y registrar entorno del equipo. | Arquitectura encontrada; IDE/JDK real del equipo por acreditar. | Huanacuni Gomez Jean Carlos |
+| RNF15–RNF16 | GitHub revisado; no hay paquete externo de herramientas | Aportar branches/PR/reviews y evidencia de prototipos/tablero/documentos/diagramas. | 14 commits visibles, 2 ramas, 1 PR fusionada sin reviews visibles; Jira/Figma/BPMN no acreditados en el ZIP. | Equipo completo |
 
 ## Decisión documental
 

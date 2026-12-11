@@ -28,6 +28,7 @@ app/src/main/java/com/rentacuarto/
 │       ├── InquilinosRepository.kt
 │       ├── ContratosRepository.kt
 │       ├── CalculosCobros.kt
+│       ├── ReconciliadorCobros.kt
 │       ├── CobrosRepository.kt
 │       ├── GastosRepository.kt
 │       └── ConsultasRepository.kt
@@ -39,7 +40,13 @@ app/src/main/java/com/rentacuarto/
 │   ├── components/
 │   └── theme/
 └── util/
+    ├── CategoriasGasto.kt
+    ├── DineroUtils.kt
+    ├── FechaUtils.kt
+    └── PeriodosUtils.kt
 ```
+
+El gráfico comparativo de informes está en `ui/economia/GraficoComparativoEconomico.kt`. El catálogo `CategoriasGasto` es la fuente única de categorías tanto para Compose como para el Repository.
 
 ## Cómo añadir o modificar una funcionalidad
 
@@ -55,12 +62,12 @@ app/src/main/java/com/rentacuarto/
 
 ## Migraciones Room
 
-La base actual está en **versión 3**. Si se modifica esquema:
+La base actual está en **Room versión 4**. Si se modifica esquema:
 
 1. Confirmar modelo de datos y necesidad del cambio.
 2. Incrementar versión de Room.
 3. Añadir migración incremental desde la última versión soportada.
-4. Mantener `exportSchema = true` y versionar JSON de esquemas (actualmente es `false`; PBT03).
+4. Mantener `exportSchema = true`; KSP exporta los JSON a `app/schemas` mediante `room.schemaLocation`. Incorporar al repositorio el snapshot generado por el compilador en cada cambio de esquema. En este paquete la exportación está configurada, pero los JSON todavía no se han generado porque no se pudo ejecutar Gradle/KSP.
 5. Añadir prueba de migración con datos representativos.
 6. Nunca usar `fallbackToDestructiveMigration()` para ocultar errores de esquema.
 7. Verificar FK, índices, índices únicos y datos existentes.
@@ -73,8 +80,9 @@ La base actual está en **versión 3**. Si se modifica esquema:
 - Dinero en `Long` céntimos; conversiones por `DineroUtils`; evitar `Float`/`Double` para importes.
 - Fechas ISO y `LocalDate`; periodos `YearMonth`.
 - No crear columna `ocupada` en habitación ni saldo persistido redundante.
-- Separar `origen=EFECTIVO` de `origen=GARANTIA`.
-- Conservar historial y utilizar anulaciones lógicas para movimientos financieros.
+- Diferenciar `origen=EFECTIVO`, `origen=GARANTIA` y `origen=DEVOLUCION`; la devolución conserva importe positivo, referencia al abono original y reduce el efectivo neto.
+- Conservar historial y utilizar anulaciones lógicas para movimientos financieros; las rentas posteriores al fin real se conservan con `anulada=true`.
+- La aplicación desactiva Android Auto Backup (`allowBackup=false`) para no replicar datos locales de inquilinos; mantener sincronizadas las reglas legacy y Android 12+ de extracción/transferencia.
 - No incluir `.idea/`, `.gradle/`, `local.properties`, `.db`, claves ni datos reales en Git.
 
 ## Flujo Git

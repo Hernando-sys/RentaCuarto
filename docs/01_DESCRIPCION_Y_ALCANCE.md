@@ -1,4 +1,4 @@
-# 01 · Descripción y alcance
+# 01 · Descripción y alcance · RentaCuarto 1.1.0
 
 ## Contexto
 
@@ -22,6 +22,8 @@ El producto organiza propiedades, habitaciones, inquilinos, contratos, rentas, c
 - **D · Panel, alertas e informes:** RF12–RF14, RF17, RF20 y RF22.
 - **E · Gastos y evaluación económica:** RF15–RF16.
 
+El proyecto corresponde al **Grupo 6** de Desarrollo de Sistemas Móviles. Las responsabilidades funcionales y la matriz de revisión cruzada se especifican en `docs/11_EQUIPO_Y_GESTION.md`.
+
 El alcance normativo completo se conserva en `docs/06_TRAZABILIDAD_RF.md`, `docs/05_REGLAS_DE_NEGOCIO.md` y `docs/16_TRAZABILIDAD_RNF.md`.
 
 ## Restricciones y decisiones de dominio
@@ -32,7 +34,7 @@ El alcance normativo completo se conserva en `docs/06_TRAZABILIDAD_RF.md`, `docs
 - Fechas persistidas como `AAAA-MM-DD`; periodos como `AAAA-MM`.
 - El fin pactado no finaliza automáticamente un contrato; el cierre depende del fin real confirmado.
 - La garantía pactada no equivale a dinero recibido.
-- El origen `GARANTIA` identifica una aplicación interna; no se contabiliza como nuevo cobro efectivo.
+- El origen `GARANTIA` identifica una aplicación interna y `DEVOLUCION` una salida vinculada al abono original; ninguno se contabiliza como cobro efectivo positivo.
 - El resultado mensual es operativo: abonos efectivos del mes menos gastos del mismo periodo. No equivale a utilidad contable ni renta gravable.
 - Las rentas se generan bajo demanda; no existe un programador mensual automático.
 

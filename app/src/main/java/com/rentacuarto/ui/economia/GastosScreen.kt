@@ -13,10 +13,8 @@ import com.rentacuarto.ui.components.TarjetaRenta
 import com.rentacuarto.ui.propiedades.PropiedadesViewModel
 import com.rentacuarto.util.DineroUtils
 import com.rentacuarto.util.FechaUtils
+import com.rentacuarto.util.CategoriasGasto
 import java.time.YearMonth
-
-private val categoriasGasto = listOf("Servicios básicos", "Impuestos y arbitrios",
-    "Mantenimiento y reparaciones", "Limpieza", "Equipamiento", "Otros")
 
 @Composable
 fun GastosScreen(vm: GastosViewModel, propiedadesVM: PropiedadesViewModel) {
@@ -48,7 +46,7 @@ fun GastosScreen(vm: GastosViewModel, propiedadesVM: PropiedadesViewModel) {
         TarjetaRenta {
             Text("Registrar gasto", style = MaterialTheme.typography.titleMedium)
             CampoEconomico("Fecha (AAAA-MM-DD)", fecha, { fecha = it })
-            SelectorTextoEconomico("Categoría", categoriasGasto, categoria, { categoria = it })
+            SelectorTextoEconomico("Categoría", CategoriasGasto.valores, categoria, { categoria = it })
             CampoEconomico("Descripción", descripcion, { descripcion = it })
             CampoEconomico("Importe S/", monto, { monto = it }, true)
             Button(onClick = {
@@ -105,7 +103,7 @@ private fun DialogoGasto(gasto: GastoEntity, onCerrar: () -> Unit,
     AlertDialog(onDismissRequest = onCerrar, title = { Text("Editar gasto #${gasto.id}") },
         text = { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             CampoEconomico("Fecha", fecha, { fecha = it })
-            SelectorTextoEconomico("Categoría", categoriasGasto, categoria, { categoria = it })
+            SelectorTextoEconomico("Categoría", CategoriasGasto.valores, categoria, { categoria = it })
             CampoEconomico("Descripción", descripcion, { descripcion = it })
             CampoEconomico("Importe S/", monto, { monto = it }, true)
         } },

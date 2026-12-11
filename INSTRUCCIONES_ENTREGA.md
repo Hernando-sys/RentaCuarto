@@ -1,6 +1,6 @@
-# RentaCuarto 1.0.0 — instrucciones de entrega
+# RentaCuarto 1.1.0 — instrucciones de entrega
 
-Este ZIP contiene una copia fuente corregida. Antes de evaluarla como entrega validada:
+Este ZIP contiene una copia fuente consolidada para el cierre académico. Proyecto del Grupo 6. Antes de evaluarla como entrega validada:
 
 1. Abrir el proyecto en Android Studio y sincronizar Gradle con el JDK/SDK compatible.
 2. Ejecutar `assembleDebug`, `testDebugUnitTest`, `connectedDebugAndroidTest` y `assembleRelease`.
@@ -15,7 +15,7 @@ No presentar el proyecto como «QA aprobado» basándose únicamente en que exis
 
 ## Referencias de versión
 
-- `app/build.gradle.kts`: `versionCode=3`, `versionName=1.0.0`, `minSdk=24`, `compileSdk=37`, `targetSdk=37`.
+- `app/build.gradle.kts`: `versionCode=4`, `versionName=1.1.0`, `minSdk=24`, `compileSdk=37`, `targetSdk=37`.
 - Room: versión de esquema 4; migraciones 1→2, 2→3 y 3→4.
 - Debug usa `com.rentacuarto.debug`; Release usa `com.rentacuarto`.
 - El ZIP fuente no incluye `.git`; no atribuir commits, ramas o PR a partir de esta copia.

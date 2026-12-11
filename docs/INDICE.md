@@ -7,7 +7,7 @@ La especificación académica define el producto objetivo; las matrices de traza
 | Orden | Documento | Propósito |
 |---|---|---|
 | 1 | [`../README.md`](../README.md) | Presentación, estado real y ejecución rápida. |
-| 2 | [`../BACKLOG.md`](../BACKLOG.md) | Product Backlog: 22 historias y tareas transversales. |
+| 2 | [`../BACKLOG.md`](../BACKLOG.md) | Product Backlog definitivo: 22 historias, épicas, sprints retrospectivos, estimaciones, responsables y tareas técnicas. |
 | 3 | [`01_DESCRIPCION_Y_ALCANCE.md`](01_DESCRIPCION_Y_ALCANCE.md) | Problema, actor, objetivos, alcance y límites. |
 | 4 | [`02_INSTALACION.md`](02_INSTALACION.md) | Entorno, instalación, variantes y comandos. |
 | 5 | [`03_ARQUITECTURA.md`](03_ARQUITECTURA.md) | Arquitectura realmente implementada. |
@@ -19,7 +19,7 @@ La especificación académica define el producto objetivo; las matrices de traza
 | 11 | [`08_GUIA_DE_PRUEBAS.md`](08_GUIA_DE_PRUEBAS.md) | Tests, CA, manuales y escenarios límite. |
 | 12 | [`09_GUIA_DESARROLLADORES.md`](09_GUIA_DESARROLLADORES.md) | Flujo de código, migraciones y contribución. |
 | 13 | [`10_HOJA_DE_RUTA.md`](10_HOJA_DE_RUTA.md) | Fases y dependencias; el detalle está en backlog. |
-| 14 | [`11_EQUIPO_Y_GESTION.md`](11_EQUIPO_Y_GESTION.md) | Responsabilidades planificadas y evidencia de aportes. |
+| 14 | [`11_EQUIPO_Y_GESTION.md`](11_EQUIPO_Y_GESTION.md) | Responsabilidad funcional del Grupo 6, revisión cruzada y evidencia Git disponible. |
 | 15 | [`12_AUDITORIA_USAGES.md`](12_AUDITORIA_USAGES.md) | Procedimiento de referencias y código sin uso. |
 | 16 | [`17_AUDITORIA_INTEGRAL.md`](17_AUDITORIA_INTEGRAL.md) | Hallazgos, correcciones y evidencia/limitaciones de validación. |
 | 17 | [`15_ENTREGA_FINAL_Y_VALIDACION.md`](15_ENTREGA_FINAL_Y_VALIDACION.md) | Procedimiento de entrega y registro QA. |

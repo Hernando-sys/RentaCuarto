@@ -1,4 +1,4 @@
-> **ARCHIVO HISTÓRICO — v0.9.0 Beta.** No usar como guía de la versión 1.0.0. Las referencias de esquema, UI y pendientes describen la beta.
+> **ARCHIVO HISTÓRICO — v0.9.0 Beta.** No usar como guía de la versión 1.1.0. Las referencias de esquema, UI y pendientes describen la beta.
 
 # 13 · RentaCuarto v0.9.0 Beta — guía de uso y arquitectura
 

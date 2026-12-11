@@ -1,6 +1,6 @@
 # Diagramas UML y de procesos
 
-Estas 18 figuras se extraen del UML académico vigente. Representan el **sistema objetivo**; no constituyen capturas ni pruebas de que cada flujo esté implementado.
+El catálogo conserva las 18 figuras del UML académico. Las figuras 13, 15 y 17 se actualizaron para reflejar las clases y el esquema físico Room v4; la 07 incorpora el flujo de devolución de abonos. Las restantes mantienen su contenido académico base. Los diagramas no constituyen pruebas de ejecución.
 
 | Archivo | Figura | Sección UML |
 |---|---|---|
@@ -10,17 +10,28 @@ Estas 18 figuras se extraen del UML académico vigente. Representan el **sistema
 | [04-actividad-registrar-contrato.png](04-actividad-registrar-contrato.png) | Registrar contrato (RF05) | 5.5.1 |
 | [05-actividad-finalizar-contrato.png](05-actividad-finalizar-contrato.png) | Finalizar contrato (RF06) | 5.5.2 |
 | [06-actividad-generar-rentas.png](06-actividad-generar-rentas.png) | Generar rentas (RF08) | 5.5.3 |
-| [07-actividad-abonos.png](07-actividad-abonos.png) | Gestionar abonos (RF09) | 5.5.4 |
+| [07-actividad-abonos.png](07-actividad-abonos.png) | Gestionar abonos y devolución vinculada a un abono efectivo | 5.5.4 + implementación Room v4 |
 | [08-actividad-estado-cuenta.png](08-actividad-estado-cuenta.png) | Estado de cuenta (RF11) | 5.5.5 |
 | [09-actividad-gastos.png](09-actividad-gastos.png) | Gestionar gastos (RF15) | 5.5.6 |
 | [10-actividad-resultado.png](10-actividad-resultado.png) | Resultado económico (RF16) | 5.5.7 |
 | [11-actividad-garantia.png](11-actividad-garantia.png) | Garantía (RF18) | 5.5.8 |
 | [12-actividad-cargos-servicio.png](12-actividad-cargos-servicio.png) | Cargos (RF21) | 5.5.9 |
-| [13-modelo-clases.png](13-modelo-clases.png) | Modelo de clases | 5.6 |
+| [13-modelo-clases.png](13-modelo-clases.png) | Modelo de clases persistentes Room v4 (incluye anulaciones y referencia de devolución) | UML 5.6 + entidades Room v4 |
 | [14-estados-contrato.png](14-estados-contrato.png) | Estados de contrato | 5.7.1 |
-| [15-estados-renta.png](15-estados-renta.png) | Estados de renta | 5.7.2 |
+| [15-estados-renta.png](15-estados-renta.png) | Estados de renta: pendiente, vencida, pagada y anulada lógicamente | UML 5.7.2 + Room v4 |
 | [16-estados-garantia.png](16-estados-garantia.png) | Estados de garantía | 5.7.3 |
-| [17-modelo-entidad-relacion.png](17-modelo-entidad-relacion.png) | Modelo entidad-relación | 6.2 |
+| [17-modelo-entidad-relacion.png](17-modelo-entidad-relacion.png) | Modelo entidad-relación físico Room v4 con 10 tablas, campos e índices relevantes | UML 6.2 + Room v4 |
 | [18-diagrama-gantt.png](18-diagrama-gantt.png) | Cronograma relativo T1–T10 | 7 |
 
 El esquema físico y sus diferencias se documentan en `../04_MODELO_DE_DATOS.md`.
+
+## Fuentes editables de los diagramas actualizados
+
+Los diagramas modificados se generan desde Graphviz DOT para conservar una fuente legible y editable:
+
+- `src/07-actividad-devolucion-abono-room-v4.dot` → `07-actividad-abonos.png`.
+- `src/13-modelo-clases-room-v4.dot` → `13-modelo-clases.png`.
+- `src/15-estados-renta-room-v4.dot` → `15-estados-renta.png`.
+- `src/17-modelo-entidad-relacion-room-v4.dot` → `17-modelo-entidad-relacion.png`.
+
+Regeneración: `dot -Tpng -Gdpi=160 archivo.dot -o archivo.png`. El diagrama físico refleja entidades Room; no modifica el modelo conceptual fuente del UML ni agrega tablas.

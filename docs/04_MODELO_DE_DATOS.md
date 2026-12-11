@@ -2,7 +2,9 @@
 
 **Fuente del modelo conceptual:** capítulo 6 del UML académico. **Implementación en el paquete corregido:** diez entidades, diez DAO, Room versión 4.
 
-![Modelo ER propuesto](diagramas/17-modelo-entidad-relacion.png)
+![Modelo ER físico de Room v4](diagramas/17-modelo-entidad-relacion.png)
+
+El diagrama físico y el modelo de clases persistentes se regeneran desde las fuentes DOT en `diagramas/src/`; el UML conceptual original permanece sin modificar.
 
 ## Entidades y relaciones
 
@@ -25,8 +27,8 @@
 2. Fechas como `TEXT` ISO `AAAA-MM-DD`; periodos `AAAA-MM`.
 3. Importes como `INTEGER`/`Long` en céntimos. Ejemplo: S/ 530,00 se persiste como `53000`.
 4. Registrar una garantía pactada no implica recepción: `recibidoCent = 0` en el alta.
-5. `Abono.origen = EFECTIVO` representa dinero recibido; `GARANTIA` representa aplicación interna; `DEVOLUCION` registra una salida de dinero vinculada al abono original. Los tres movimientos conservan importes positivos y se interpretan por el origen.
-6. Las anulaciones de abonos, cargos y gastos son lógicas; la fila no se elimina físicamente.
+5. `Abono.origen = EFECTIVO` representa dinero recibido; `GARANTIA` representa aplicación interna; `DEVOLUCION` registra una salida de dinero vinculada por `abono_referencia_id` al abono original. Los tres movimientos conservan importes positivos y se interpretan por el origen.
+6. Las anulaciones de abonos, cargos, gastos y rentas son lógicas; la fila no se elimina físicamente.
 7. `AplicacionAbonoEntity` tiene clave artificial y restricción única por `(abono_id, renta_id)`.
 8. Las claves foráneas usan políticas restrictivas para proteger el historial.
 9. Una renta por `(contrato_id, periodo)` está protegida por índice único.

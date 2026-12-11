@@ -32,7 +32,7 @@ fun EconomiaHomeScreen(
                     style = MaterialTheme.typography.labelLarge)
             }
         }
-        Text("Los datos de ejemplo solo se insertan en la variante Debug. Versión final académica 1.0.0.",
+        Text("Los datos de ejemplo solo se insertan en la variante Debug. Versión académica 1.1.0.",
             style = MaterialTheme.typography.bodySmall)
     }
 }

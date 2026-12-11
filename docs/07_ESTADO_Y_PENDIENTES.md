@@ -1,6 +1,6 @@
 # 07 · Estado del proyecto y pendientes técnicos
 
-**Corte:** 11/12/2026. **Base:** proyecto `RentaCuarto_v1.0.0.zip` entregado para corrección. **Versión declarada de la aplicación:** 1.0.0. El ZIP no contiene metadatos `.git`; este paquete es una copia de trabajo, no un commit ni un PR.
+**Corte:** 11/12/2026. **Base:** proyecto `RentaCuarto_v1.1.0_corregido.zip`. **Versión declarada de la aplicación:** 1.1.0 (`versionCode=4`). El ZIP no contiene `.git`; el historial remoto de GitHub fue consultado por separado y se resume en `docs/11_EQUIPO_Y_GESTION.md` y `docs/17_AUDITORIA_INTEGRAL.md`.
 
 ## 1. Resumen del paquete de correcciones
 
@@ -14,7 +14,7 @@ Se aplicaron cambios de código para las dos fases solicitadas, manteniendo Kotl
 - Las devoluciones quedan vinculadas al abono efectivo original. Se impide devolver más que el importe original; las devoluciones reducen el importe disponible para FIFO y aparecen como movimientos independientes.
 - No se admiten abonos ni devoluciones con fecha futura.
 - Después de devolver o aplicar una garantía, las modificaciones/anulaciones de cargos quedan bloqueadas para no reescribir una liquidación ya efectuada.
-- Operaciones de inmuebles con validación y escritura dentro de transacciones; `ViewModelOperaciones` serializa operaciones de Finanzas, gestiona cancelación y errores, y evita dobles ejecuciones concurrentes.
+- Operaciones de inmuebles con validación y escritura dentro de transacciones; `ViewModelOperaciones` serializa operaciones de Finanzas y evita dobles ejecuciones; `ConsultasViewModel` cancela respuestas antiguas de cierre/alertas/informes y `GastosViewModel` invalida consultas de resultados antes de mutaciones.
 - Room pasa de v3 a v4 con migración incremental; `exportSchema=true` y KSP `room.schemaLocation` quedan configurados.
 
 ### Fase 2 · Requisitos funcionales
@@ -71,9 +71,10 @@ Los RF preexistentes continúan en el código. La matriz normativa y el backlog 
 3. Validar migración real con datos representativos Room v1/v2/v3 a v4; la simulación SQLite no reemplaza `Room`/SQLite en Android.
 4. Probar API 24 y una API superior, backup/transfer, modo avión, accesibilidad y rendimiento del dispositivo de referencia RNF02/RNF03/RNF07/RNF13.
 5. Confirmar si se requiere historial inmutable de cambios en cargos/gastos y bitácora detallada por evento para garantías. El modelo UML vigente usa diez entidades y no ofrece esas versiones; no se añadió una tabla no aprobada.
-6. Preparar APK/Release solo después de QA.
-7. La política actual deshabilita el respaldo automático. Si el producto requiere restauración o traslado de datos, definir un mecanismo explícito y protegido como alcance aparte.
+6. Ejecutar el workflow `Android CI` en GitHub y resolver cualquier fallo; la definición YAML está presente, pero este paquete no incluye un run completado.
+7. Preparar APK/Release solo después de QA.
+8. La política actual deshabilita el respaldo automático. Si el producto requiere restauración o traslado de datos, definir un mecanismo explícito y protegido como alcance aparte.
 
 ## 5. Estado de aceptación
 
-La implementación estática del código modificado cubre los flujos funcionales identificados en RF01–RF22, con las limitaciones de datos históricos descritas. La cobertura **22/22 no equivale a aceptación**: los criterios de aceptación y RNF medibles siguen pendientes de ejecución en un entorno Android. Ver `docs/06_TRAZABILIDAD_RF.md`, `docs/16_TRAZABILIDAD_RNF.md`, `BACKLOG.md` y `docs/17_AUDITORIA_INTEGRAL.md`.
+La inspección estática localiza implementación para los flujos RF01–RF22, con las limitaciones de datos históricos descritas. El workflow CI está configurado pero no ejecutado. La cobertura **22/22 no equivale a aceptación**: los criterios de aceptación y RNF medibles siguen pendientes de ejecución en un entorno Android. Ver `docs/06_TRAZABILIDAD_RF.md`, `docs/16_TRAZABILIDAD_RNF.md`, `BACKLOG.md` y `docs/17_AUDITORIA_INTEGRAL.md`.

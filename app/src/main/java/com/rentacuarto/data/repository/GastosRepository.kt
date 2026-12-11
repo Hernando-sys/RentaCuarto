@@ -6,20 +6,18 @@ import com.rentacuarto.data.local.entity.GastoEntity
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.YearMonth
+import com.rentacuarto.util.CategoriasGasto
 
 /** Registro, corrección y anulación lógica de gastos (RF15). */
 class GastosRepository(private val bd: RentaCuartoDatabase) {
     private val dao=bd.gastoDao()
-    private val categorias=setOf("Servicios básicos", "Impuestos y arbitrios",
-        "Mantenimiento y reparaciones", "Limpieza", "Equipamiento", "Otros")
-
     fun listar(propiedadId: Int): Flow<List<GastoEntity>> = dao.listarPorPropiedad(propiedadId)
 
     suspend fun guardar(id: Int=0, propiedadId: Int, fecha: String, categoria: String,
                         descripcion: String, montoCent: Long): Long = bd.withTransaction {
         LocalDate.parse(fecha)
         require(bd.propiedadDao().buscarPorId(propiedadId)!=null) { "Propiedad inexistente." }
-        require(categoria in categorias && descripcion.isNotBlank() && montoCent>0L) {
+        require(CategoriasGasto.contiene(categoria) && descripcion.isNotBlank() && montoCent>0L) {
             "Categoría, descripción o monto inválido."
         }
         if (id==0) dao.insertar(GastoEntity(propiedadId=propiedadId,

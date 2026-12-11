@@ -1,6 +1,6 @@
-# 15 · Paquete de correcciones v1.0.0 — entrega y validación
+# 15 · Paquete de consolidación v1.1.0 — entrega y validación
 
-**Corte:** 11/12/2026. **Artefacto:** proyecto fuente corregido a partir de `RentaCuarto_v1.0.0.zip`. **Estado:** cambios de código y documentación preparados; compilación y QA Android no acreditadas. El `versionName` permanece en 1.0.0 porque no se generó ni validó un Release.
+**Corte:** 11/12/2026. **Artefacto:** proyecto fuente corregido a partir de `RentaCuarto_v1.1.0_corregido.zip`. **Estado:** cambios de código y documentación preparados; compilación y QA Android no acreditadas. La configuración declara `versionName=1.1.0` y `versionCode=4`; no se generó ni validó un APK Release.
 
 ## Tecnologías y alcance preservados
 
@@ -26,7 +26,7 @@ El detalle de archivos, limitaciones y evidencia está en `docs/17_AUDITORIA_INT
 ## Validación en Windows
 
 1. Abrir la carpeta que contiene `settings.gradle.kts` en Android Studio.
-2. Configurar JDK/SDK de acuerdo con el wrapper y AGP; instalar API 37 para compilar y API 24 para compatibilidad.
+2. Configurar JDK 25 (wrapper/Gradle Daemon) y SDK 37 para compilar; instalar API 24 y otra API superior para compatibilidad.
 3. Sincronizar Gradle y verificar la salida de KSP/Room. Guardar snapshots generados en `app/schemas/`.
 4. Ejecutar:
 
@@ -37,7 +37,7 @@ El detalle de archivos, limitaciones y evidencia está en `docs/17_AUDITORIA_INT
 .\gradlew.bat assembleRelease
 ```
 
-5. Ejecutar CA01–CA10, M01–M15 y los escenarios R01–R09 de `docs/08_GUIA_DE_PRUEBAS.md`.
+5. Ejecutar CA01–CA10, M01–M18 y los escenarios R01–R09 de `docs/08_GUIA_DE_PRUEBAS.md`.
 6. Probar migración real con datos de versiones 1, 2 y 3, modo avión, backup/transferencia, API 24 y otra API.
 7. Medir RNF02/RNF03 y auditar RNF06/RNF07/RNF10/RNF13. Registrar evidencia reproducible.
 8. Solo después de resolver defectos, generar/instalar el APK Release y publicar un tag/Release.
@@ -50,7 +50,7 @@ Unitarias: `CalculosCobrosTest`, `CalculosEconomicosAdicionalTest`, `DineroUtils
 
 Instrumentadas: `EconomiaRegresionTest`, `InterfazBasicaTest`, `MigracionV1aV4Test`, `PropiedadesArchivoTest`, `RentaCuartoDatabaseTest`, `ValidacionesNegocioTest`.
 
-La presencia de tests no implica ejecución ni porcentaje de cobertura. La simulación SQLite de migración 3→4 no sustituye la prueba instrumentada Room.
+La presencia de tests no implica ejecución ni porcentaje de cobertura. El workflow `.github/workflows/android-ci.yml` queda configurado para ejecutar build/unitarios y pruebas instrumentadas, pero su primer run no está acreditado. La simulación SQLite de migración 3→4 no sustituye la prueba instrumentada Room.
 
 ## Límites y decisiones pendientes
 
@@ -59,10 +59,18 @@ La presencia de tests no implica ejecución ni porcentaje de cobertura. La simul
 - La generación de rentas sigue siendo bajo demanda conforme al alcance actual.
 - Desactivar backup automático reduce exposición, pero implica que la base local no se restaure automáticamente al reinstalar/cambiar de dispositivo. No hay exportación/importación explícita.
 - RNF02/RNF03 no medidos; RNF06/RNF07/RNF10 requieren auditoría; RNF13 necesita resultados en dos configuraciones/dispositivos; RNF15/RNF16 necesitan evidencia real del equipo/herramientas.
-- No se generó APK ni se creó GitHub Release.
+- No se generó APK ni se creó GitHub Release. El workflow de CI se agregó, pero no hay un run completado asociado a esta copia.
+
+## Gestión del grupo y evidencia Git
+
+El grupo oficial es **Grupo 6**. Las responsabilidades funcionales y la evidencia Git consultada se detallan en `docs/11_EQUIPO_Y_GESTION.md`; no se atribuye autoría por módulo a partir de la planificación. El ZIP carece de `.git`.
 
 ## Registro de validación
 
 | Fecha | Commit | API/dispositivo | assembleDebug | unit tests | instrumented tests | Release | RNF / evidencias | Responsable |
 |---|---|---|---|---|---|---|---|---|
-| 11/12/2026 | No disponible: ZIP sin `.git` | Entorno de edición sin Android SDK | No ejecutado | No ejecutado | No ejecutado | No generado | Pendiente | No atribuido |
+| 11/12/2026 | No disponible: ZIP sin `.git` | Entorno de edición sin Android SDK/Gradle descargado | No ejecutado | No ejecutado | No ejecutado | No generado | Pendiente | Equipo del Grupo 6; ejecución externa por confirmar |
+
+## Consolidación técnica 1.1.0
+
+El catálogo RN13 se comparte desde `CategoriasGasto` entre pantalla y repositorio; los tests de `PeriodosUtils` cubren el rango mensual que utiliza el informe. La función heredada `ultimosSeis()` se retiró al no tener consumidores de producción.

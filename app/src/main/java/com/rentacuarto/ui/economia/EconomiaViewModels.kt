@@ -128,15 +128,25 @@ class GastosViewModel(private val repo: GastosRepository) : ViewModelOperaciones
     }
 
     fun guardar(id: Int, propiedadId: Int, fecha: String, categoria: String,
-                descripcion: String, monto: String, periodo: String) = ejecutar("Gasto guardado.") {
-        YearMonth.parse(periodo)
-        repo.guardar(id, propiedadId, fecha.trim(), categoria, descripcion,
-            DineroUtils.convertirACentimos(monto))
-        _resultado.value = repo.resultadoMensual(propiedadId, periodo)
+                descripcion: String, monto: String, periodo: String) {
+        // Evita que una consulta previa, todavía en curso, reemplace el resultado posmutación.
+        consultaResultadoJob?.cancel()
+        consultaResultadoJob = null
+        ejecutar("Gasto guardado.") {
+            YearMonth.parse(periodo)
+            repo.guardar(id, propiedadId, fecha.trim(), categoria, descripcion,
+                DineroUtils.convertirACentimos(monto))
+            _resultado.value = repo.resultadoMensual(propiedadId, periodo)
+        }
     }
-    fun anular(id: Int, propiedadId: Int, periodo: String) = ejecutar("Gasto anulado.") {
-        repo.anular(id)
-        _resultado.value = repo.resultadoMensual(propiedadId, periodo)
+
+    fun anular(id: Int, propiedadId: Int, periodo: String) {
+        consultaResultadoJob?.cancel()
+        consultaResultadoJob = null
+        ejecutar("Gasto anulado.") {
+            repo.anular(id)
+            _resultado.value = repo.resultadoMensual(propiedadId, periodo)
+        }
     }
 }
 
@@ -179,10 +189,12 @@ class ConsultasViewModel(
     val deudasAlerta: StateFlow<List<ConsultasRepository.DeudaVencida>> = _deudasAlerta.asStateFlow()
     private var alertaJob: Job? = null
     private var informeJob: Job? = null
+    private var cierreJob: Job? = null
 
     fun revisarCierre(contratoId: Int) {
+        cierreJob?.cancel()
         _avisoCierre.value = null
-        viewModelScope.launch {
+        cierreJob = viewModelScope.launch {
             try { _avisoCierre.value = consultas.avisoCierre(contratoId) }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) { informarError(mensajeError(e, "No se pudo revisar el cierre.")) }
