@@ -14,6 +14,7 @@ import org.junit.runner.RunWith
 /** Migra un archivo real con las cuatro tablas v1 y verifica que conserva los datos. */
 @RunWith(AndroidJUnit4::class)
 class MigracionV1aV4Test {
+    /** Verifica que una base histórica Room v1 se migra hasta v4 conservando propiedades, habitaciones, inquilinos y contratos, y creando la garantía pactada. */
     @Test fun migrarArchivoV1ConservaContratosYCreaGarantiaPactada() = runBlocking {
         val contexto=InstrumentationRegistry.getInstrumentation().targetContext
         val nombre="migracion_beta_test.db"
@@ -59,6 +60,7 @@ class MigracionV1aV4Test {
         } finally { nueva.close(); contexto.deleteDatabase(nombre) }
     }
 
+    /** Comprueba que la migración desde v3 conserva abonos y aplicaciones existentes y permite registrar devoluciones enlazadas. */
     @Test fun migrarDesdeV3ConservaCobrosAplicacionesYPermiteDevolucion() = runBlocking {
         val contexto = InstrumentationRegistry.getInstrumentation().targetContext
         val nombre = "migracion_v3_con_cobros_test.db"

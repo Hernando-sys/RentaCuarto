@@ -67,7 +67,7 @@ La base actual está en **Room versión 4**. Si se modifica esquema:
 1. Confirmar modelo de datos y necesidad del cambio.
 2. Incrementar versión de Room.
 3. Añadir migración incremental desde la última versión soportada.
-4. Mantener `exportSchema = true`; KSP exporta los JSON a `app/schemas` mediante `room.schemaLocation`. Incorporar al repositorio el snapshot generado por el compilador en cada cambio de esquema. En este paquete la exportación está configurada, pero los JSON todavía no se han generado porque no se pudo ejecutar Gradle/KSP.
+4. Mantener `exportSchema = true`; KSP exporta los JSON a `app/schemas` mediante `room.schemaLocation`. Incorporar al repositorio el snapshot generado por el compilador en cada cambio de esquema. En este paquete está versionado el snapshot Room v4 (`4.json`); no están versionados los snapshots v1–v3. La regeneración/validación KSP quedó pendiente porque Gradle no pudo descargarse en el entorno de cierre.
 5. Añadir prueba de migración con datos representativos.
 6. Nunca usar `fallbackToDestructiveMigration()` para ocultar errores de esquema.
 7. Verificar FK, índices, índices únicos y datos existentes.

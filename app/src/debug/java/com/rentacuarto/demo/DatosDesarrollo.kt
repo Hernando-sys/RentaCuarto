@@ -8,6 +8,7 @@ import java.time.LocalDate
 
 /** Muestra ficticia exclusiva de compilaciones debug. Si la BD tiene propiedades, NO se modifica. */
 object DatosDesarrollo {
+    /** Inserta registros ficticios una sola vez en la base aislada de Debug, sin modificar una base que ya contiene propiedades. */
     suspend fun cargar(db: RentaCuartoDatabase) {
         db.withTransaction {
             if (db.propiedadDao().listar().first().isNotEmpty() ||

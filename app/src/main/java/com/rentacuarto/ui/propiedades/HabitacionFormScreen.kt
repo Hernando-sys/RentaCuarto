@@ -22,7 +22,7 @@ fun HabitacionFormScreen(
     var descripcion by rememberSaveable { mutableStateOf("") }
     var mensaje by rememberSaveable { mutableStateOf("") }
     val propiedades by propiedadesViewModel.propiedades.collectAsState()
-    val nombrePropiedad = propiedades.find { it.id == propiedadId }?.nombre ?: "Propiedad $propiedadId"
+    val nombrePropiedad = propiedades.find { it.id == propiedadId }?.nombre ?: "Propiedad seleccionada"
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

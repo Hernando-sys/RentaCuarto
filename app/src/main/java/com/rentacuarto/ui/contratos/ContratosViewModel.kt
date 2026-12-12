@@ -15,8 +15,10 @@ class ContratosViewModel(private val repository: ContratosRepository) : ViewMode
     val contratos = repository.listar()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** Expone el flujo del contrato solicitado para que la pantalla observe sus cambios. */
     fun listarPorId(id: Int): Flow<List<ContratoEntity>> = repository.listarPorId(id)
 
+    /** Ejecuta el registro contractual en segundo plano y comunica éxito o error mediante el callback. */
     fun registrar(
         habitacionId: Int, inquilinoId: Int, fechaInicio: String,
         primerVencimiento: String, finPactada: String, renta: String,
@@ -36,6 +38,7 @@ class ContratosViewModel(private val repository: ContratosRepository) : ViewMode
         }
     }
 
+    /** Solicita el cierre real del contrato y comunica al formulario el resultado de la operación. */
     fun finalizar(id: Int, fechaFin: String, onResultado: (String?) -> Unit) {
         viewModelScope.launch {
             try {

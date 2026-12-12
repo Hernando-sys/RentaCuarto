@@ -94,6 +94,7 @@ fun AppNavigation() {
             else -> "RentaCuarto"
         }
     }
+    /** Navega a Inicio y evita duplicar esa pantalla en la pila de navegación. */
     fun irInicio() {
         navController.navigate(Routes.Inicio.ruta) {
             popUpTo(Routes.Inicio.ruta) { inclusive = false }

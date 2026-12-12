@@ -18,13 +18,16 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class EconomiaRegresionTest {
     private lateinit var bd: RentaCuartoDatabase
+    /** Crea una base Room en memoria para aislar las pruebas de regresión económica. */
     @Before fun preparar() {
         bd = Room.inMemoryDatabaseBuilder(
             InstrumentationRegistry.getInstrumentation().targetContext,
             RentaCuartoDatabase::class.java).build()
     }
+    /** Cierra la base Room en memoria al terminar cada prueba. */
     @After fun cerrar() { bd.close() }
 
+    /** Construye una propiedad, habitación e inquilino de prueba y registra un contrato para los escenarios económicos. */
     private suspend fun crearContrato(): Pair<Int, Int> {
         val p = bd.propiedadDao().insertar(PropiedadEntity(
             nombre = "Casa TEST", direccion = "Calle Demo", tipo = "CASA")).toInt()
@@ -36,6 +39,7 @@ class EconomiaRegresionTest {
         return p to bd.contratoDao().listar().first().first().id
     }
 
+    /** Verifica que corregir y anular un abono conserva la anulación del movimiento previo y recalcula las aplicaciones. */
     @Test fun corregirYAnularAbonoRecalculaAplicaciones() = runBlocking {
         val (_, c) = crearContrato()
         val cobros = CobrosRepository(bd)
@@ -49,6 +53,7 @@ class EconomiaRegresionTest {
         assertTrue(bd.aplicacionAbonoDao().listarContratoAhora(c).isEmpty())
     }
 
+    /** Comprueba que editar y anular un cargo actualiza el importe aplicado a la renta. */
     @Test fun cargoEditadoYAnuladoReajustaAsignacion() = runBlocking {
         val (_, c) = crearContrato()
         val cobros = CobrosRepository(bd)
@@ -63,6 +68,7 @@ class EconomiaRegresionTest {
         assertEquals(50000L,bd.aplicacionAbonoDao().listarContratoAhora(c).sumOf { it.montoCent })
     }
 
+    /** Verifica que la garantía pactada no se contabiliza como cobro y que la liquidación respeta lo efectivamente recibido. */
     @Test fun garantiaPactadaNoEsCobroYLiquidacionRespetaMontoRecibido() = runBlocking {
         val (propiedad, c) = crearContrato()
         val cobros = CobrosRepository(bd)
@@ -86,6 +92,7 @@ class EconomiaRegresionTest {
         assertEquals(0L,GastosRepository(bd).resultadoMensual(propiedad,"2026-01").abonosEfectivosCent)
     }
 
+    /** Comprueba que un abono registrado antes de generar una renta se aplica cuando la obligación mensual aparece. */
     @Test fun abonoPrevioSeDistribuyeAlGenerarRenta() = runBlocking {
         val (_, c) = crearContrato()
         val cobros = CobrosRepository(bd)
@@ -97,6 +104,7 @@ class EconomiaRegresionTest {
 
 
 
+    /** Verifica que una devolución reduce el disponible del abono, incrementa la deuda y concilia el resultado y estado de cuenta. */
     @Test fun devolucionReduceElAbonoDisponibleYSumaDeudaSinImportesNegativos() = runBlocking {
         val (propiedad, c) = crearContrato()
         val cobros = CobrosRepository(bd)
@@ -126,6 +134,7 @@ class EconomiaRegresionTest {
         assertEquals(1, bd.abonoDao().devolucionesPorAbono(abono.toInt()).size)
     }
 
+    /** Comprueba que finalizar el contrato anula rentas posteriores al fin real y redistribuye los abonos restantes. */
     @Test fun cerrarContratoAnulaRentasPosterioresYRedistribuyeAbonos() = runBlocking {
         val (_, c) = crearContrato()
         val cobros = CobrosRepository(bd)
@@ -143,6 +152,7 @@ class EconomiaRegresionTest {
         }.toSet())
     }
 
+    /** Verifica que las consultas de ocupación, deuda vencida, estado de cuenta y cobros efectivos recuperan datos coherentes. */
     @Test fun consultasCalculanOcupacionDeudaYEstadoCuenta() = runBlocking {
         val (propiedad, c) = crearContrato()
         val cobros = CobrosRepository(bd)

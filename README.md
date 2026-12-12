@@ -2,7 +2,7 @@
 
 **Aplicación Android local para administrar propiedades residenciales, habitaciones, inquilinos, contratos y movimientos económicos de alquiler.**
 
-Versión declarada del proyecto: **1.1.0** (versionCode 4). Estado de validación: **pendiente de ejecución y acreditación de QA Android**.
+Versión Android declarada: **1.1.0** (`versionCode=4`). Este ZIP es el paquete de cierre documental **1.2.0**, construido sobre el commit `16beb980d9a2ad025af53cbeee97cebb5b21b531` de `main`. Estado de validación: **pendiente de ejecución y acreditación de QA Android**.
 
 Proyecto académico de Desarrollo de Sistemas Móviles · UNMSM · Facultad de Ingeniería de Sistemas e Informática · 2026.
 
@@ -16,7 +16,7 @@ La versión 1.1.0 mantiene el alcance y contiene los módulos de Inicio, Alertas
 
 - Código Android en Kotlin, Jetpack Compose y Material 3.
 - Room/SQLite, diez entidades, diez DAO y esquema Room versión 4.
-- Migraciones incrementales declaradas: 1→2, 2→3 y 3→4. `exportSchema=true` y KSP configurado; falta generar los JSON de esquema mediante Gradle.
+- Migraciones incrementales declaradas: 1→2, 2→3 y 3→4. `exportSchema=true` y KSP configurado; se incluye el snapshot Room v4 en `app/schemas/com.rentacuarto.data.local.RentaCuartoDatabase/4.json`. No se incluyen snapshots históricos v1–v3 y KSP no pudo volver a ejecutarse durante este cierre.
 - Reglas de negocio centralizadas principalmente en repositorios y utilidades.
 - Pruebas unitarias e instrumentadas incluidas en el repositorio.
 - **No se encontró evidencia de ejecución completa de `assembleDebug`, `assembleRelease`, pruebas unitarias y pruebas instrumentadas en un entorno Android.**
@@ -31,7 +31,7 @@ La versión 1.1.0 mantiene el alcance y contiene los módulos de Inicio, Alertas
 4. Instala el SDK Android correspondiente a `compileSdk` (37) y crea un emulador o conecta un dispositivo con API 24 o superior.
 5. Ejecuta primero Debug. La variante Debug utiliza el identificador `com.rentacuarto.debug` y puede cargar datos ficticios desde `app/src/debug/`.
 
-El workflow `.github/workflows/android-ci.yml` automatiza build, pruebas unitarias y una ejecución instrumentada en emulador API 35 cuando se active en GitHub Actions. No se incluye un run aprobado en este paquete.
+El workflow `.github/workflows/android-ci.yml` automatiza `test`, `assembleDebug`, `assembleRelease` y pruebas instrumentadas en emulador API 35. Su definición se incluye en este paquete, pero no existe todavía una ejecución de GitHub Actions acreditada.
 
 Comandos orientativos:
 
@@ -82,7 +82,8 @@ Comienza por [`docs/INDICE.md`](docs/INDICE.md). Documentos de referencia:
 - [`docs/16_TRAZABILIDAD_RNF.md`](docs/16_TRAZABILIDAD_RNF.md): redacción original RNF01–RNF16 y evidencia necesaria.
 - [`docs/05_REGLAS_DE_NEGOCIO.md`](docs/05_REGLAS_DE_NEGOCIO.md): RN01–RN18.
 - [`docs/03_ARQUITECTURA.md`](docs/03_ARQUITECTURA.md): arquitectura realmente presente en el código.
-- [`docs/17_AUDITORIA_INTEGRAL.md`](docs/17_AUDITORIA_INTEGRAL.md): hallazgos y límites de la revisión estática.
+- [`docs/17_AUDITORIA_INTEGRAL.md`](docs/17_AUDITORIA_INTEGRAL.md): auditoría del cierre anterior 1.1.0; sus resultados históricos no sustituyen el estado actual.
+- [`docs/18_AUDITORIA_CIERRE_1.2.0.md`](docs/18_AUDITORIA_CIERRE_1.2.0.md): auditoría de este paquete, archivos intervenidos, KDoc, UI, matrices, validaciones y pendientes.
 
 ## Privacidad
 

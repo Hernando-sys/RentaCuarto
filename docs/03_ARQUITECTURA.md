@@ -85,7 +85,7 @@ La generación es **bajo demanda**, no un proceso automático mensual. Al finali
 - Room/SQLite local; diez entidades y diez DAO.
 - Versión de esquema Room 4.
 - Migraciones declaradas `MIGRACION_1_2`, `MIGRACION_2_3` y `MIGRACION_3_4`. La migración 3→4 añade el estado anulada a rentas y reconstruye abonos/aplicaciones para incorporar la referencia de devolución sin perder relaciones existentes.
-- `exportSchema = true` y KSP configura `room.schemaLocation` en `app/schemas`. Los snapshots JSON todavía no están generados porque no se pudo ejecutar KSP en el entorno de trabajo; no se fabricaron manualmente.
+- `exportSchema = true` y KSP configura `room.schemaLocation` en `app/schemas`. El paquete contiene `app/schemas/com.rentacuarto.data.local.RentaCuartoDatabase/4.json`, correspondiente a Room v4. No contiene snapshots históricos v1–v3; en este cierre no se pudo ejecutar KSP para regenerar o comparar el archivo.
 - No se utiliza `fallbackToDestructiveMigration()`.
 - La instancia de base se mantiene mediante singleton.
 

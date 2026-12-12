@@ -14,10 +14,12 @@ import org.junit.runner.RunWith
 class InterfazBasicaTest {
     @get:Rule val regla = createAndroidComposeRule<MainActivity>()
 
+    /** Comprueba que la actividad principal abre el panel de resumen de ocupación. */
     @Test fun iniciaEnDashboard() {
         regla.onNodeWithText("RESUMEN DE OCUPACIÓN").assertIsDisplayed()
     }
 
+    /** Verifica que se puede abrir Finanzas y que se muestran sus módulos principales. */
     @Test fun abreFinanzasYModulos() {
         regla.onNodeWithText("Finanzas").performClick()
         regla.onNodeWithText("Rentas y abonos").assertIsDisplayed()

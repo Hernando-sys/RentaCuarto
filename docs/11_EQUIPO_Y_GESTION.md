@@ -34,23 +34,24 @@ La asignación de revisión recoge la matriz del UML en lo que aplica a ER/Room,
 
 ## 3. Historial Git y contribuciones verificables
 
-Consulta de la API pública del repositorio `Hernando-sys/RentaCuarto` el 11/12/2026. El ZIP entregado no contiene `.git`; por tanto, esta tabla describe el historial remoto y no demuestra que cada archivo del ZIP corresponda exactamente a un commit remoto.
+Consulta de la API pública del repositorio `Hernando-sys/RentaCuarto` el 11/12/2026. El ZIP entregado no contiene `.git`, pero su árbol Git calculado coincide exactamente con el árbol del commit más reciente de `main` (`33d1c90cc7db1adb95ca031a37746f6df4ef3739`). La copia de cierre derivada incluye cambios locales posteriores y no se ha publicado como commit.
 
 ### Ramas visibles
 
 | Rama | HEAD consultado | Observación |
 |---|---|---|
-| `main` | `7f43dd3` | Rama principal consultada; commit con mensaje `verificacion de requisitos`. |
+| `main` | `16beb98` | HEAD consultado; `Actualizar archivos y recursos de RentaCuarto` (autor textual `Marco Tafur`, login `marcoalejandrotafurari-wq`). |
 | `chore/limpieza-repositorio` | `657bd39` | Rama de normalización, integrada mediante PR #1. |
 
 No aparecen ramas permanentes por cada módulo en el listado consultado.
 
-### Commits visibles (14)
+### Commits visibles (15)
 
 Fechas tomadas de los metadatos de GitHub en UTC. El campo «autor» reproduce el nombre de autor del commit; el login reproduce la cuenta enlazada por GitHub.
 
 | SHA corto | Fecha UTC | Autor del commit | Login | Mensaje |
 |---|---|---|---|---|
+| `16beb98` | 11/12/2026 18:57 | Marco Tafur | `marcoalejandrotafurari-wq` | `Actualizar archivos y recursos de RentaCuarto` |
 | `7f43dd3` | 11/12/2026 06:00 | Jean Carlos | `jeanhg` | `verificacion de requisitos` |
 | `533b163` | 11/12/2026 04:47 | Jean Carlos | `jeanhg` | `Documentacio historica` |
 | `803fe2c` | 11/12/2026 04:16 | Jean Carlos | `jeanhg` | `Documentacion actualizada` |
@@ -66,7 +67,7 @@ Fechas tomadas de los metadatos de GitHub en UTC. El campo «autor» reproduce e
 | `03300a8` | 18/10/2026 00:25 | kevin | `Hernando-sys` | `chore: agrega mapeo de Git del IDE` |
 | `f778efb` | 06/10/2026 00:22 | kevin | `Hernando-sys` | `chore: proyecto inicial y documento de diseño` |
 
-Resumen de identidades observadas: diez commits están vinculados a `jeanhg` (incluido el merge); cuatro commits presentan autor textual `kevin` bajo el login `Hernando-sys`. No se asigna el alias `kevin` a Quispe Carbajal Kevin Hernando sin confirmación expresa del equipo. La evidencia tampoco permite distribuir autoría de los commits entre cinco personas por área funcional.
+Resumen de identidades observadas: diez commits están vinculados a `jeanhg` (incluido el merge); cuatro commits presentan autor textual `kevin` bajo el login `Hernando-sys`; un commit está vinculado a `marcoalejandrotafurari-wq` con autor textual `Marco Tafur`. No se asigna el alias `kevin` a Quispe Carbajal Kevin Hernando sin confirmación expresa del equipo. El nombre/login de un commit es evidencia de metadatos Git, no validación de la contribución funcional ni de revisión académica. La evidencia tampoco permite distribuir autoría de los commits entre cinco personas por área funcional.
 
 ### Pull Request consultada
 
@@ -74,7 +75,7 @@ Resumen de identidades observadas: diez commits están vinculados a `jeanhg` (in
 |---|---|---|---|---|---|---|
 | [#1](https://github.com/Hernando-sys/RentaCuarto/pull/1) | `chore: normalizar configuracion` | Cerrada y fusionada | `jeanhg` | `chore/limpieza-repositorio` → `main` | 1 commit / 25 archivos | Creada y fusionada el 23/11/2026 |
 
-La consulta de reviews de PR #1 devolvió una lista vacía. No se afirma que haya existido una revisión formal por otro integrante. La consulta de ejecuciones y estados para el HEAD `7f43dd3` no devolvió workflow runs ni checks; el workflow incorporado en este paquete aún no tiene una ejecución acreditada.
+La consulta de reviews de PR #1 devolvió una lista vacía. No se afirma que haya existido una revisión formal por otro integrante. La consulta de ejecuciones y estados realizada en el cierre anterior para el HEAD `7f43dd3` no devolvió workflow runs ni checks. El workflow `.github/workflows/android-ci.yml` incluido en esta copia de cierre no se ha ejecutado ni publicado en GitHub desde este entorno.
 
 ### Interpretación de contribuciones
 
@@ -84,7 +85,7 @@ El historial respalda actividad registrada en dos identidades Git. No demuestra 
 
 | Artefacto | Evidencia localizada | Estado |
 |---|---|---|
-| UML académico y figuras | `RentaCuarto_Proyecto_UML.docx`, `Indicaciones_Proyecto_Curso.docx`, `docs/diagramas/` | Disponible; los diagramas de clases, ER, estados de renta y actividad de devolución se actualizaron al modelo v4. |
+| UML académico y figuras | `RentaCuarto_Proyecto_UML.docx`, `Indicaciones_Proyecto_Curso.docx`, `docs/diagramas/` | UML y 18 PNG disponibles; las fuentes Graphviz `.dot` mencionadas por documentación anterior no están en el ZIP recibido. Ver `docs/diagramas/README.md`. |
 | Git/GitHub | Historial, dos ramas y PR #1 fusionada | Disponible parcialmente; no hay reviews registradas para la PR consultada. |
 | Jira / tablero ágil | No se incluyó exportación, enlace ni captura en el ZIP. | No acreditado; no se afirma que se hayan usado o que existan tareas. |
 | Figma / prototipos | No se incluyó archivo ni enlace. | No acreditado. |

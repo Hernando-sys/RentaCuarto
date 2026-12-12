@@ -1,6 +1,8 @@
 # 17 · Auditoría integral y resultado de consolidación 1.1.0
 
 **Corte:** 11/12/2026. **Artefacto inspeccionado:** `RentaCuarto_v1.1.0_corregido.zip`. **Versión configurada:** `versionName=1.1.0`, `versionCode=4`. **Grupo:** 6.  
+
+> **Alcance temporal:** este informe corresponde al cierre anterior 1.1.0 y se conserva como antecedente. La auditoría vigente de la copia recibida (commit `16beb980d9a2ad025af53cbeee97cebb5b21b531`) es `docs/18_AUDITORIA_CIERRE_1.2.0.md`.
 **Fuentes normativas:** `docs/referencias/RentaCuarto_Proyecto_UML.docx`, matrices RF/RN/RNF/RN y Product Backlog.
 
 ## 1. Alcance y método
@@ -15,7 +17,7 @@ La copia ZIP no contiene `.git`. Para separar el estado de fuente de la historia
 |---|---|---|---|
 | F01 | El panel podía incluir habitaciones de propiedades archivadas en el total global. | `InicioScreen` calcula habitaciones visibles desde IDs de propiedades activas y contratos vigentes para la fecha. | Regresión instrumentada y prueba manual de archivar/reactivar. |
 | F02 | Backup Android estaba permitido con reglas vacías. | `allowBackup=false`; XML legacy y Android 12+ excluyen datos de la app, incluido device-transfer. | Probar comportamiento efectivo en API 24 y Android 12+. |
-| F03 | Room no exportaba esquemas. | `exportSchema=true` y KSP apunta a `app/schemas`; migraciones 1→2→3→4. | Los JSON deben generarse por KSP/Room en un entorno Gradle; no se inventaron snapshots. |
+| F03 | El historial de snapshots Room estaba incompleto. | Se localizó `app/schemas/com.rentacuarto.data.local.RentaCuartoDatabase/4.json`; migraciones 1→2→3→4 declaradas. | No se encontraron snapshots v1–v3; KSP no se pudo reejecutar en este cierre. |
 | F04 | El panel de alertas solo identificaba fin pactado próximo. | `AlertasScreen` consulta también deuda vencida, con fecha de referencia y navegación al contrato. | Ejecutar límites de umbral, deuda parcial y navegación en Android. |
 | F05 | Solo se compartía el estado de cuenta. | Se añadió constancia individual de abono efectivo con `ACTION_SEND`; la salida excluye DNI/teléfono innecesarios. | Probar chooser, texto con acentos y receptores disponibles. |
 | F06 | La evolución estaba limitada a seis meses fijos y no comparaba resultado. | Se permite rango mensual inclusivo y gráfico de gastos/resultado, incluidos negativos. | Revisión visual, accesibilidad y datos límite. |
@@ -68,7 +70,7 @@ Se centralizaron las seis categorías RN13 en `CategoriasGasto`, compartidas por
 
 ## 7. Diagramas y documentación
 
-Se actualizaron diagramas derivados que sí cambian con Room v4: `13-modelo-clases.png`, `15-estados-renta.png`, `17-modelo-entidad-relacion.png` y `07-actividad-abonos.png`. Sus fuentes editables Graphviz están en `docs/diagramas/src/`. El UML de referencia permanece intacto. Las copias beta duplicadas en el directorio activo se retiraron; los documentos históricos canónicos permanecen en `docs/historico/`.
+El cierre anterior registró cambios en diagramas derivados Room v4 (`13-modelo-clases.png`, `15-estados-renta.png`, `17-modelo-entidad-relacion.png` y `07-actividad-abonos.png`). Sin embargo, las fuentes Graphviz que se mencionaban no están presentes en el ZIP de `main` recibido; el estado verificable de este paquete es PNG + UML DOCX, sin fuentes `.dot` editables. La auditoría 1.2.0 corrige esta discrepancia en `docs/diagramas/README.md`.
 
 ## 8. Validaciones realizadas en el entorno de edición
 
@@ -80,7 +82,7 @@ Se actualizaron diagramas derivados que sí cambian con Room v4: `13-modelo-clas
 | Simulación Python/SQLite de migración 3→4 | Correcta | Preservación de un abono/aplicación y chequeo de FK; no equivale a migración Room. |
 | Diagramas DOT | Generados | Se regeneraron las cuatro PNG modificadas desde fuentes DOT; inspección visual estática y render local. |
 | Kotlin JVM puro | Correcto | Compilación y ejecución de smoke tests con `kotlinc` 1.9.0 para FIFO, estados, resultado neto, categorías, rangos, fechas e importes. No equivale a Gradle/JUnit del proyecto. |
-| XML / YAML / shell | Correcto | 12 XML parseados; workflow YAML parseado con 2 jobs; `bash -n gradlew` sin errores. |
+| XML / YAML / shell | Correcto | Registro de validación heredado del cierre 1.1.0. En la copia ZIP de `main` recibida para el cierre 1.2.0 no existía `.github/workflows/android-ci.yml`; se añadió en esta revisión y su análisis sintáctico se registró en `docs/18_AUDITORIA_CIERRE_1.2.0.md`. |
 | GitHub | Consultado | 2 ramas, 14 commits, PR #1 fusionada, sin reviews registradas ni checks/workflow runs en el HEAD consultado. |
 | Workflow CI | Configurado | No hay ejecución de Actions acreditada desde este paquete. |
 
@@ -93,14 +95,14 @@ Por esta razón:
 - No se declara compilación Android exitosa, APK generado, tests aprobados ni cobertura porcentual.
 - No se generan a mano JSON de Room; deben exportarse con KSP.
 - RNF01, RNF04, RNF05, RNF09, RNF11 y RNF12 necesitan pruebas de dispositivo/Room; RNF02/RNF03 no se midieron; RNF06/RNF07/RNF10 requieren auditoría de interacción/accesibilidad; RNF13 necesita dos configuraciones; RNF15/RNF16 requieren evidencias colaborativas externas.
-- El workflow `.github/workflows/android-ci.yml` queda listo para ejecutarse en GitHub Actions con JDK 25, SDK 37 y emulador API 35; su primer resultado queda pendiente.
+- En el cierre 1.1.0 se había documentado un workflow que no estaba presente en el árbol Git de la copia recibida. Se añadió una definición real de CI durante el cierre 1.2.0; su primer resultado sigue pendiente y se documenta en `docs/18_AUDITORIA_CIERRE_1.2.0.md`.
 
 ## 10. Cierre y condiciones pendientes
 
 El proyecto queda documentalmente consolidado como **RentaCuarto 1.1.0**, con Product Backlog definitivo y 22/22 RF con implementación estática localizada. No se certifica QA final hasta:
 
 1. Ejecutar CI y corregir fallos de build/unit tests/instrumentadas.
-2. Generar y versionar snapshots Room v4 con KSP; ejecutar migración real desde bases v1/v2/v3 con datos previos.
+2. Regenerar/comparar el snapshot Room v4 con KSP, añadir snapshots históricos si se recuperan de versiones previas y ejecutar migración real desde bases v1/v2/v3 con datos previos.
 3. Probar API 24 y otra API, backup/transfer, modo avión y persistencia.
 4. Medir rendimiento RNF02/RNF03 en el equipo de referencia y auditar accesibilidad/usabilidad RNF06/RNF07/RNF10.
 5. Repetir pruebas en dos dispositivos/configuraciones y adjuntar evidencias de RNF13.

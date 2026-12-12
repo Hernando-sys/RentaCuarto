@@ -23,15 +23,25 @@ import com.rentacuarto.data.local.entity.*
     version = 4, exportSchema = true
 )
 abstract class RentaCuartoDatabase : RoomDatabase() {
+    /** Proporciona el acceso Room a las consultas y escrituras de propiedades. */
     abstract fun propiedadDao(): PropiedadDao
+    /** Proporciona el acceso Room a las consultas y escrituras de habitaciones. */
     abstract fun habitacionDao(): HabitacionDao
+    /** Proporciona el acceso Room a las consultas y escrituras de inquilinos. */
     abstract fun inquilinoDao(): InquilinoDao
+    /** Proporciona el acceso Room a las consultas y escrituras de contratos. */
     abstract fun contratoDao(): ContratoDao
+    /** Proporciona el acceso Room a las consultas y escrituras de rentas. */
     abstract fun rentaDao(): RentaDao
+    /** Proporciona el acceso Room a los cargos asociados a cada renta. */
     abstract fun cargoServicioDao(): CargoServicioDao
+    /** Proporciona el acceso Room a los cobros, devoluciones y aplicaciones de garantía. */
     abstract fun abonoDao(): AbonoDao
+    /** Proporciona el acceso Room al detalle de distribución de los abonos. */
     abstract fun aplicacionAbonoDao(): AplicacionAbonoDao
+    /** Proporciona el acceso Room a los saldos pactados y movimientos agregados de garantía. */
     abstract fun garantiaDao(): GarantiaDao
+    /** Proporciona el acceso Room al registro de gastos por propiedad. */
     abstract fun gastoDao(): GastoDao
 
     companion object {
@@ -116,6 +126,7 @@ abstract class RentaCuartoDatabase : RoomDatabase() {
             }
         }
 
+        /** Devuelve la instancia única de la base de datos local y aplica las migraciones registradas. */
         fun obtener(contexto: Context): RentaCuartoDatabase =
             instancia ?: synchronized(this) {
                 instancia ?: Room.databaseBuilder(contexto.applicationContext,

@@ -1,9 +1,9 @@
-# Product Backlog definitivo — RentaCuarto 1.1.0
+# Product Backlog definitivo — RentaCuarto 1.1.0 / cierre documental 1.2.0
 
 **Proyecto:** Desarrollo de Sistemas Móviles · UNMSM · FISI · **Grupo 6**  
 **Corte documental:** 11/12/2026  
 **Fuente de alcance:** `docs/referencias/RentaCuarto_Proyecto_UML.docx`  
-**Base de código:** ZIP `RentaCuarto_v1.1.0_corregido.zip` entregado para consolidación.
+**Base de código:** `RentaCuarto-main.zip`, contrastado con el commit `16beb980d9a2ad025af53cbeee97cebb5b21b531` (`main`) y el árbol Git `33d1c90cc7db1adb95ca031a37746f6df4ef3739`. El ZIP de cierre 1.2.0 es una copia derivada; no se ha creado un commit ni se han subido los cambios a GitHub.
 
 > Este backlog consolida el producto, el cierre técnico y la evidencia disponible. Los estados «implementado estáticamente» se refieren a código y conexiones localizadas; no significan que la historia haya superado QA. Las estimaciones son **retrospectivas de tamaño relativo**, reconstruidas para ordenar el alcance final; no son horas registradas, compromisos históricos ni velocidad Scrum real.
 
@@ -28,7 +28,7 @@
 | E03 · Rentas y cobranza | Rentas, abonos, estado de cuenta y cargos. | PB08–PB11, PB21 | Núcleo + Extensión | Quispe Carbajal Kevin Hernando |
 | E04 · Panel, alertas y consultas | Ocupación, deuda, cobros, alertas y evolución histórica. | PB12–PB14, PB17, PB20 | Núcleo + Extensión | Tafur Ari Marco Alejandro |
 | E05 · Gastos y evaluación económica | Gastos, resultados, constancias y gráficos. | PB15, PB16, PB19, PB22 | Núcleo + Extensión | Contreras Peña Rodrigo |
-| E06 · Plataforma, calidad y entrega | Seguridad, Room, concurrencia, pruebas, CI, accesibilidad y documentación. | PBT01–PBT12 | Transversal | Equipo completo; líderes indicados por tarea |
+| E06 · Plataforma, calidad y entrega | Seguridad, Room, concurrencia, pruebas, CI, accesibilidad, KDoc, textos de UI y documentación. | PBT01–PBT13 | Transversal | Equipo completo; líderes indicados por tarea |
 
 **Cobertura estática del catálogo:** 22 RF con rutas de implementación identificadas en UI/dominio/persistencia. RF13 y RF20 mantienen el límite temporal descrito en la sección 6. **QA de aceptación de los 22 RF: pendiente de ejecución Android.**
 
@@ -101,18 +101,19 @@ La secuencia anterior es una **reconstrucción lógica**. El ZIP no contiene act
 |---|---|---|---:|---:|---|---|---|---|
 | PBT01 | Ocupación de inmuebles archivados y política de backup/transferencia Android. | RF01, RF12 · RNF04, RNF05 | P0 | 3 | Huanacuni Gomez Jean Carlos / Quispe Ñahui Alvaro Jesus | S0 | Código y XML actualizados. | Probar Android Auto Backup/Device Transfer y archivo/reactivación en dispositivo. |
 | PBT02 | Integridad financiera después de fin real y liquidación de garantía; devoluciones enlazadas y reconciliación FIFO. | RF06, RF09, RF14, RF18, RF21 · RN06, RN08–RN10, RN15, RN17, RN18 | P0 | 8 | Quispe Carbajal Kevin Hernando / Quispe Ñahui Alvaro Jesus | S1–S2 | Reglas/transacciones implementadas; rentas posteriores anuladas sin borrado; cargo protegido tras liquidación. | Ejecutar todos los escenarios de devolución, liquidación parcial/total, corrección y fallo intermedio. |
-| PBT03 | Exportación de esquema Room y migración incremental v1→v4. | RNF04, RNF11–RNF13 | P0 | 8 | Huanacuni Gomez Jean Carlos / Quispe Carbajal Kevin Hernando | S0 | `exportSchema=true`, KSP `room.schemaLocation`, migración v3→v4 y prueba instrumentada añadida. | Ejecutar KSP/Room, versionar JSON reales, abrir base previa con Room y comprobar datos/FK en emulador. |
+| PBT03 | Exportación de esquema Room y migración incremental v1→v4. | RNF04, RNF11–RNF13 | P0 | 8 | Huanacuni Gomez Jean Carlos / Quispe Carbajal Kevin Hernando | S0 | `exportSchema=true`, KSP `room.schemaLocation`, migración v3→v4, snapshot `4.json` versionado y prueba instrumentada añadida. | Ejecutar KSP/Room, versionar JSON reales, abrir base previa con Room y comprobar datos/FK en emulador. |
 | PBT04 | Concurrencia y estado de pantalla: evitar dobles operaciones y respuestas de consultas fuera de orden. | RNF11, RNF12 | P1 | 3 | Huanacuni Gomez Jean Carlos / Tafur Ari Marco Alejandro | S0 | `Mutex` en operaciones económicas; cancelación de consultas de informe/alerta/resultado; cancelación de revisión de cierre; se añadió cancelación antes de mutaciones de gastos. | Pruebas de taps repetidos, consultas rápidas seguidas y cambio de selección durante consultas. |
-| PBT05 | CI Android para build y tests unitarios en push/PR. | RNF13, RNF15 | P1 | 3 | Huanacuni Gomez Jean Carlos / Quispe Ñahui Alvaro Jesus | S4 | Workflow configurado en `.github/workflows/android-ci.yml`. | Primer run de Actions pendiente; confirmar disponibilidad de SDK/Gradle 9.6/AGP 9.5.2. |
+| PBT05 | CI Android para build y tests unitarios en push/PR. | RNF13, RNF15 | P1 | 3 | Huanacuni Gomez Jean Carlos / Quispe Ñahui Alvaro Jesus | S4 | Se incorporó `.github/workflows/android-ci.yml` con jobs de build/unitarios e instrumentadas; sin ejecución acreditada. | Primer run de Actions pendiente; confirmar instalación efectiva de SDK 37, Gradle 9.6.0, AGP 9.5.3 y JDK 25 en runner. |
 | PBT06 | Ejecutar y ampliar regresión unitaria/instrumentada de dominio, Room y migraciones. | RNF11, RNF12, RNF13 | P1 | 5 | Quispe Ñahui Alvaro Jesus / Quispe Carbajal Kevin Hernando | S1–S4 | Archivos de prueba presentes y ampliados. | Ejecutar `testDebugUnitTest` y `connectedDebugAndroidTest`; registrar fallos, logs y APIs. |
 | PBT07 | Medición de rendimiento del panel con dataset RNF02/RNF03. | RNF02, RNF03 | P1 | 5 | Tafur Ari Marco Alejandro / Contreras Peña Rodrigo | S4 | Procedimiento y dataset definidos en QA. | No medido: 10 propiedades, 100 habitaciones, 24 meses, 30 aperturas, p95 ≤2 s en equipo 3 GB/720×1280. |
 | PBT08 | Auditoría de accesibilidad, usabilidad y mensajes de UI. | RNF06, RNF07, RNF10 | P1 | 5 | Contreras Peña Rodrigo / Tafur Ari Marco Alejandro | S4 | Compose/Material3 y textos español existentes; no equivale a auditoría. | Contar ≤5 interacciones para registrar abono, medir 48×48 dp, fuente 16 sp, TalkBack y errores comprensibles. |
 | PBT09 | Definir límite del histórico financiero y documentar decisión sobre versionado de cargos/gastos y bitácora detallada de garantía. | RF13, RF18, RF20 · RNF04, RNF11, RNF12 | P2 | 3 | Quispe Carbajal Kevin Hernando / Quispe Ñahui Alvaro Jesus | S4 | Limitación documentada; no se amplió el modelo de diez entidades fuera del alcance aprobado. | La necesidad de snapshots/versionado requiere acuerdo docente/equipo antes de cambiar UML/modelo. |
-| PBT10 | Evidencia de gestión colaborativa: PR revisadas, Figma, Jira/tablero y BPMN si el curso los exige. | RNF15, RNF16 | P1 | 3 | Equipo completo · coordinación documental: Huanacuni Gomez Jean Carlos | S4 | Se verificó GitHub: 14 commits visibles, 2 ramas, 1 PR fusionada; no hay reviews registradas para PR #1. No hay evidencia Jira/Figma/BPMN dentro del ZIP. | Adjuntar export/URL/capturas y asociar evidencia a integrantes; no inventar actividades. |
+| PBT10 | Evidencia de gestión colaborativa: PR revisadas, Figma, Jira/tablero y BPMN si el curso los exige. | RNF15, RNF16 | P1 | 3 | Equipo completo · coordinación documental: Huanacuni Gomez Jean Carlos | S4 | Se verificó GitHub al 11/12/2026: 15 commits visibles, 2 ramas, 1 PR fusionada; no hay reviews registradas para PR #1. No hay evidencia Jira/Figma/BPMN dentro del ZIP. | Adjuntar export/URL/capturas y asociar evidencia a integrantes; no inventar actividades. |
 | PBT11 | Sincronizar documentación, diagramas, guía de entrega y preparar release con versión 1.1.0. | RF01–RF22 · RNF14–RNF16 | P1 | 5 | Huanacuni Gomez Jean Carlos / Equipo completo | S4 | Documentación y diagramas Room v4 actualizados; versión de app incrementada a 1.1.0. | Ejecutar build Release, instalar, comprobar ausencia de datos de demo y publicar tag/Release solo tras QA. |
 | PBT12 | Unificar catálogo de categorías de gasto y retirar utilidades heredadas sin consumidor de producción. | RF15 · RN13 · RNF10, RNF12 | P1 | 2 | Contreras Peña Rodrigo / Quispe Carbajal Kevin Hernando | S3 | Catálogo único `CategoriasGasto` compartido por UI y Repository; se retiró `ultimosSeis`, reemplazado por consulta de rango y tests actualizados. | Compilar y ejecutar `CategoriasGastoTest` y `PeriodosUtilsTest` con Gradle en CI. |
+| PBT13 | Documentar funciones Kotlin y depurar textos de interfaz que exponían detalles internos. | RNF10, RNF14 | P1 | 3 | Huanacuni Gomez Jean Carlos / Contreras Peña Rodrigo | S4 | KDoc añadido a 314/320 declaraciones; seis overrides de framework excluidos con justificación. Textos de UI revisados para retirar referencias técnicas e IDs internos localizados. | Revisión funcional por el equipo, comprobación de textos en emulador y validación de compilación pendientes. La asignación refleja responsabilidades acordadas, no autoría demostrada. |
 
-**Total de estimación retrospectiva de trabajo transversal:** 53 puntos. **Suma de backlog de producto + transversal: 158 puntos.** No representa el esfuerzo individual efectivamente invertido.
+**Total de estimación retrospectiva de trabajo transversal:** 56 puntos. **Suma de backlog de producto + transversal: 161 puntos.** No representa el esfuerzo individual efectivamente invertido.
 
 ## 6. Responsabilidades acordadas y revisión cruzada
 
@@ -133,7 +134,7 @@ La matriz reproduce responsabilidades y revisión acordadas. No se usa para infe
 | Elemento | Evidencia visible | Lectura válida |
 |---|---|---|
 | Ramas | `main` y `chore/limpieza-repositorio` | Dos ramas visibles al momento de consulta. No consta una rama permanente por cada módulo. |
-| Commits | 14 commits visibles en el historial consultado | 10 asociados al login `jeanhg` (incluido merge) y 4 con autor textual `kevin` bajo la cuenta `Hernando-sys`. No se atribuye el alias `kevin` a un integrante concreto sin confirmación. |
+| Commits | 15 commits visibles en el historial consultado | 10 asociados al login `jeanhg` (incluido merge), 4 con autor textual `kevin` bajo la cuenta `Hernando-sys` y 1 con autor `Marco Tafur` / login `marcoalejandrotafurari-wq`. El alias `kevin` no se atribuye a una persona sin confirmación. |
 | Pull requests | PR #1 `chore: normalizar configuracion`, fusionada el 23/11/2026; 1 commit, 25 archivos | Existe un flujo de PR usado al menos una vez. |
 | Reviews | La consulta de reviews de PR #1 devolvió una lista vacía | No hay revisión formal visible para esa PR. |
 | ZIP entregado | No incluye directorio `.git` | El paquete permite revisar el estado fuente, pero no reconstruir commits locales ni autoría de cada archivo. |
@@ -149,6 +150,8 @@ Una historia está lista para tomarse cuando tiene identificador y RF/RN/RNF rel
 Una historia puede marcarse **Implementada** cuando su flujo está conectado UI → ViewModel → Repository → DAO/Room, las reglas originales se respetan, los casos límite están tratados, no hay placeholders/datos ficticios en Release, la documentación está sincronizada y se añade regresión pertinente. Para marcarla **Aceptada**, además debe ejecutarse la prueba correspondiente, adjuntar log/evidencia con commit/build, dispositivo/API y fecha, pasar revisión cruzada y no tener defectos bloqueantes abiertos. Los RNF cuantitativos solo se cierran con medición real.
 
 ## 10. Estado de cierre del backlog
+
+El paquete de cierre documental 1.2.0 amplía PBT05 y añade PBT13. La versión Android continúa en `1.1.0` (`versionCode=4`) porque no se ejecutaron Gradle/KSP/tests ni se generó un APK. El reporte del corte actual está en `docs/18_AUDITORIA_CIERRE_1.2.0.md`.
 
 - **RF:** 22/22 con implementación estática localizada; QA de aceptación Android pendiente.
 - **RN:** 18/18 conservadas como fuente; pruebas de escenarios límite pendientes de ejecución.

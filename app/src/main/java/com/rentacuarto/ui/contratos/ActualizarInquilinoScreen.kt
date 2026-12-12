@@ -9,7 +9,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.rentacuarto.ui.components.*
 
-/** Al recibir el ID de la ruta, Room devuelve sus datos para editarlos. */
+/** Recupera el inquilino seleccionado y permite actualizar sus datos personales. */
 @Composable
 fun ActualizarInquilinoScreen(idInquilino: Int, viewModel: InquilinosViewModel, onVolver: () -> Unit) {
     val flujo = remember(idInquilino) { viewModel.listarPorId(idInquilino) }

@@ -15,8 +15,10 @@ class InquilinosViewModel(private val repository: InquilinosRepository) : ViewMo
     val inquilinos = repository.listar()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** Expone el flujo del inquilino solicitado para consultar o editar sus datos. */
     fun listarPorId(id: Int): Flow<List<InquilinoEntity>> = repository.listarPorId(id)
 
+    /** Ejecuta el alta o edición del inquilino y comunica el resultado a la pantalla. */
     fun guardar(id: Int, nombres: String, dni: String, telefono: String,
                 onResultado: (String?) -> Unit) {
         viewModelScope.launch {
@@ -31,6 +33,7 @@ class InquilinosViewModel(private val repository: InquilinosRepository) : ViewMo
         }
     }
 
+    /** Solicita la eliminación validada del inquilino y devuelve el resultado mediante callback. */
     fun eliminar(inquilino: InquilinoEntity, onResultado: (String?) -> Unit) {
         viewModelScope.launch {
             try {

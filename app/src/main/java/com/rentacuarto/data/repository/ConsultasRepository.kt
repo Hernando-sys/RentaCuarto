@@ -27,6 +27,7 @@ class ConsultasRepository(private val bd: RentaCuartoDatabase) {
     data class DeudaVencida(val contratoId: Int, val saldoVencidoCent: Long)
     data class AvisoCierre(val deudaCent: Long, val garantiaSinLiquidarCent: Long)
 
+    /** Calcula la deuda pendiente y el importe de garantía todavía sin liquidar antes de finalizar un contrato. */
     suspend fun avisoCierre(contratoId: Int): AvisoCierre = bd.withTransaction {
         require(bd.contratoDao().buscarPorId(contratoId) != null) { "Contrato inexistente." }
         val rentas = bd.rentaDao().listarAhora(contratoId).filterNot { it.anulada }
@@ -46,7 +47,9 @@ class ConsultasRepository(private val bd: RentaCuartoDatabase) {
         AvisoCierre(maxOf(0L, Math.subtractExact(totalExigible, pagadoNeto)), sinLiquidar)
     }
 
+    /** Expone el historial contractual observable de una habitación. */
     fun historialHabitacion(habitacionId: Int) = bd.contratoDao().historialHabitacion(habitacionId)
+    /** Expone el historial contractual observable de un inquilino. */
     fun historialInquilino(inquilinoId: Int) = bd.contratoDao().historialInquilino(inquilinoId)
 
     /** Ocupación puntual según intervalos contractuales y todas las habitaciones del inmueble. */
@@ -147,6 +150,7 @@ class ConsultasRepository(private val bd: RentaCuartoDatabase) {
             resultado
         }
 
+    /** Consulta los cobros efectivos de una propiedad dentro del mes indicado, excluyendo devoluciones y garantía. */
     suspend fun abonosEfectivos(propiedadId: Int, periodoIso: String): List<AbonoEntity> {
         val mes = YearMonth.parse(periodoIso)
         return bd.abonoDao().listarEfectivosPropiedadMes(propiedadId,

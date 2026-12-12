@@ -46,12 +46,14 @@ fun TarjetaRenta(
     }
 }
 
+/** Muestra un título de sección con la jerarquía tipográfica y el color de la identidad visual. */
 @Composable
 fun TituloSeccion(titulo: String, modifier: Modifier = Modifier) {
     Text(titulo, modifier = modifier, style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold, color = TextoRenta)
 }
 
+/** Presenta información complementaria con el estilo secundario compartido por la aplicación. */
 @Composable
 fun TextoSecundario(texto: String, modifier: Modifier = Modifier) {
     Text(texto, modifier = modifier, style = MaterialTheme.typography.bodySmall,
@@ -74,6 +76,7 @@ fun EtiquetaEstado(texto: String, positivo: Boolean = false, alerta: Boolean = f
     }
 }
 
+/** Construye el botón principal reutilizable con el texto, acción y modificador indicados. */
 @Composable
 fun BotonPrincipal(texto: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Button(onClick = onClick, enabled = enabled,
@@ -86,6 +89,7 @@ fun BotonPrincipal(texto: String, onClick: () -> Unit, modifier: Modifier = Modi
     }
 }
 
+/** Construye un botón secundario con borde y opción visual de acción peligrosa. */
 @Composable
 fun BotonBorde(texto: String, onClick: () -> Unit, modifier: Modifier = Modifier, peligro: Boolean = false) {
     val color = if (peligro) RojoRenta else VerdeRenta
@@ -98,6 +102,7 @@ fun BotonBorde(texto: String, onClick: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
+/** Agrupa las acciones de guardar y cancelar de un formulario en una fila consistente. */
 @Composable
 fun AccionesFormulario(
     onCancelar: () -> Unit,
@@ -115,6 +120,7 @@ fun AccionesFormulario(
     }
 }
 
+/** Presenta una nota informativa no bloqueante dentro de una superficie destacada. */
 @Composable
 fun MensajeInformativo(texto: String, modifier: Modifier = Modifier) {
     Surface(modifier = modifier.fillMaxWidth(), color = VerdeClaro,
@@ -128,6 +134,7 @@ fun MensajeInformativo(texto: String, modifier: Modifier = Modifier) {
     }
 }
 
+/** Presenta una advertencia visible para explicar una condición que requiere atención. */
 @Composable
 fun MensajeAdvertencia(texto: String, modifier: Modifier = Modifier) {
     Surface(modifier = modifier.fillMaxWidth(), color = AmarilloClaro,
@@ -141,6 +148,7 @@ fun MensajeAdvertencia(texto: String, modifier: Modifier = Modifier) {
     }
 }
 
+/** Destaca un valor principal junto a su etiqueta y unidad opcional. */
 @Composable
 fun DatoGrande(numero: String, etiqueta: String, modifier: Modifier = Modifier, color: Color = TextoRenta) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -151,6 +159,7 @@ fun DatoGrande(numero: String, etiqueta: String, modifier: Modifier = Modifier, 
     }
 }
 
+/** Resume habitaciones ocupadas y disponibles, mostrando el porcentaje calculado del total. */
 @Composable
 fun ResumenOcupacion(total: Int, ocupadas: Int, disponibles: Int, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -167,6 +176,7 @@ fun ResumenOcupacion(total: Int, ocupadas: Int, disponibles: Int, modifier: Modi
     }
 }
 
+/** Permite elegir un valor de una lista desplegable y devuelve la opción seleccionada. */
 @Composable
 fun SelectorSimple(etiqueta: String, valor: String, opciones: List<String>, alElegir: (String) -> Unit) {
     var expandido by remember { mutableStateOf(false) }

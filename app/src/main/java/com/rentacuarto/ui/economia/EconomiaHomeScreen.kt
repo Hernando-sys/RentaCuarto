@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.rentacuarto.ui.components.TarjetaRenta
 
+/** Muestra las entradas de navegación al módulo de rentas, garantías, gastos e informes. */
 @Composable
 fun EconomiaHomeScreen(
     onRentas: () -> Unit, onGarantias: () -> Unit,
@@ -17,7 +18,7 @@ fun EconomiaHomeScreen(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp)) {
         Text("Finanzas", style = MaterialTheme.typography.headlineSmall)
-        Text("Gestiona rentas, abonos, cargos, depósitos y gastos. Todas las operaciones se guardan en Room/SQLite.",
+        Text("Gestiona rentas, pagos, cargos, depósitos y gastos. Tus registros se conservan en este dispositivo.",
             style = MaterialTheme.typography.bodyMedium)
         listOf(
             Triple("Rentas y abonos", "Generar rentas, registrar pagos, corregir o anular cargos y abonos", onRentas),
@@ -32,7 +33,7 @@ fun EconomiaHomeScreen(
                     style = MaterialTheme.typography.labelLarge)
             }
         }
-        Text("Los datos de ejemplo solo se insertan en la variante Debug. Versión académica 1.1.0.",
+        Text("Consulta tus movimientos desde este mismo dispositivo.",
             style = MaterialTheme.typography.bodySmall)
     }
 }

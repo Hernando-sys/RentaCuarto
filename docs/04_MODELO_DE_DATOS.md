@@ -42,7 +42,7 @@ El diagrama físico y el modelo de clases persistentes se regeneran desde las fu
 | Room v3 | Se agrega `propiedades.activa` para archivar/reactivar sin borrar relaciones. |
 | Room v4 | Se agrega `rentas.anulada` con valor inicial `0`; se amplía `abonos` con `abono_referencia_id` y FK autoreferenciada para devoluciones; se reconstruye también `aplicaciones_abono` para preservar su FK e índices durante la migración. |
 
-La clase `RentaCuartoDatabase.kt` registra `MIGRACION_1_2`, `MIGRACION_2_3` y `MIGRACION_3_4`. No se utiliza `fallbackToDestructiveMigration()`. `exportSchema=true` y KSP está configurado para exportar snapshots en `app/schemas`; todavía falta generarlos mediante el compilador Room.
+La clase `RentaCuartoDatabase.kt` registra `MIGRACION_1_2`, `MIGRACION_2_3` y `MIGRACION_3_4`. No se utiliza `fallbackToDestructiveMigration()`. `exportSchema=true` y KSP está configurado para exportar snapshots en `app/schemas`; el snapshot de Room v4 está versionado en `app/schemas/com.rentacuarto.data.local.RentaCuartoDatabase/4.json`. No están versionados snapshots de las versiones 1, 2 y 3.
 
 ## Diagrama simplificado
 
@@ -63,7 +63,7 @@ erDiagram
 
 ## Brechas de mantenimiento
 
-- `exportSchema` ya está habilitado y KSP está configurado; todavía no existe snapshot JSON de Room generado por el compilador. No se debe afirmar que el historial de esquemas está completo hasta ejecutar `kspDebugKotlin`/`assembleDebug` y guardar el snapshot.
+- `exportSchema` está habilitado y KSP está configurado. El snapshot Room v4 se encuentra en el repositorio; el historial de snapshots v1–v3 está incompleto. La compilación actual de KSP y la correspondencia regenerada del snapshot quedan pendientes hasta ejecutar Gradle en un entorno Android.
 - La prueba instrumentada v1→v4 verifica que la migración de estructura se registra y conserva el núcleo de datos; no se ha ejecutado en emulador en este entorno. Además, se simuló con SQLite la reconstrucción 3→4 con cobros y aplicaciones preexistentes; la simulación pasó, pero no reemplaza la prueba Room.
 - `GarantiaEntity` guarda totales agregados. El código bloquea correcciones de cargos después de liquidar una garantía; la bitácora por evento de cada recepción/devolución no está modelada por el UML vigente y queda como ampliación solo si se solicita.
 - Cargos y gastos se editan sobre el registro actual; no se conserva una versión anterior del contenido. Los informes históricos por fecha pueden filtrar movimientos, pero no reconstruyen importes previos a una edición retroactiva.

@@ -12,15 +12,23 @@ class PropiedadesRepository(private val database: RentaCuartoDatabase) {
     private val habitacionDao = database.habitacionDao()
     private val contratoDao = database.contratoDao()
 
+    /** Expone el flujo de propiedades activas para el catálogo principal. */
     fun listarPropiedades(): Flow<List<PropiedadEntity>> = propiedadDao.listar()
+    /** Expone el flujo de propiedades archivadas que pueden reactivarse. */
     fun listarArchivadas(): Flow<List<PropiedadEntity>> = propiedadDao.listarArchivadas()
+    /** Expone el flujo de una propiedad por su identificador. */
     fun listarPropiedadPorId(id: Int): Flow<List<PropiedadEntity>> = propiedadDao.listarPorId(id)
+    /** Expone el flujo de todas las habitaciones almacenadas. */
     fun listarHabitaciones(): Flow<List<HabitacionEntity>> = habitacionDao.listar()
+    /** Expone el flujo de habitaciones asociadas a la propiedad indicada. */
     fun listarHabitacionesPorPropiedad(id: Int): Flow<List<HabitacionEntity>> =
         habitacionDao.listarPorPropiedad(id)
+    /** Expone el flujo de una habitación por identificador. */
     fun listarHabitacionPorId(id: Int): Flow<List<HabitacionEntity>> = habitacionDao.listarPorId(id)
+    /** Expone los identificadores de habitaciones ocupadas en la fecha solicitada. */
     fun habitacionesOcupadas(fecha: String): Flow<List<Int>> = contratoDao.habitacionesOcupadas(fecha)
 
+    /** Valida y guarda una propiedad nueva o existente dentro de una transacción. */
     suspend fun guardarPropiedad(id: Int, nombre: String, direccion: String, tipo: String, notas: String): Unit =
         database.withTransaction {
             val nombreLimpio = nombre.trim()
@@ -44,6 +52,7 @@ class PropiedadesRepository(private val database: RentaCuartoDatabase) {
         }
     }
 
+    /** Reactiva una propiedad archivada sin eliminar ni recrear sus relaciones históricas. */
     suspend fun reactivarPropiedad(propiedad: PropiedadEntity) {
         database.withTransaction {
             val actual = propiedadDao.buscarPorId(propiedad.id) ?: error("Propiedad inexistente.")
@@ -52,6 +61,7 @@ class PropiedadesRepository(private val database: RentaCuartoDatabase) {
         }
     }
 
+    /** Valida propiedad y código, y registra o actualiza la habitación sin duplicados locales. */
     suspend fun guardarHabitacion(id: Int, propiedadId: Int, codigo: String, descripcion: String): Unit =
         database.withTransaction {
             val codigoLimpio = codigo.trim().uppercase()
@@ -74,6 +84,7 @@ class PropiedadesRepository(private val database: RentaCuartoDatabase) {
             Unit
         }
 
+    /** Elimina una habitación solo cuando no tiene contratos históricos vinculados. */
     suspend fun eliminarHabitacion(habitacion: HabitacionEntity) {
         database.withTransaction {
             require(contratoDao.contarPorHabitacion(habitacion.id) == 0) {

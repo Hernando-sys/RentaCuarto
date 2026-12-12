@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.rentacuarto.ui.components.*
 
-/** Editar datos: Flow por ID y LaunchedEffect, como en Proyecto Funcional 3. */
+/** Recupera y muestra los datos de una propiedad para editar sus campos sin alterar su historial. */
 @Composable
 fun ActualizarPropiedadScreen(idPropiedad: Int, viewModel: PropiedadesViewModel, onVolver: () -> Unit) {
     val flujo = remember(idPropiedad) { viewModel.listarPorId(idPropiedad) }

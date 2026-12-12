@@ -9,9 +9,12 @@ class InquilinosRepository(private val database: RentaCuartoDatabase) {
     private val inquilinoDao = database.inquilinoDao()
     private val contratoDao = database.contratoDao()
 
+    /** Expone el flujo del catálogo de inquilinos. */
     fun listar(): Flow<List<InquilinoEntity>> = inquilinoDao.listar()
+    /** Expone el flujo del inquilino que se desea consultar o editar. */
     fun listarPorId(id: Int): Flow<List<InquilinoEntity>> = inquilinoDao.listarPorId(id)
 
+    /** Normaliza y valida los datos del inquilino, comprueba el DNI único y guarda el registro. */
     suspend fun guardar(id: Int, nombres: String, dni: String, telefono: String) {
         val nombresLimpios = nombres.trim()
         val dniLimpio = dni.trim()
@@ -30,6 +33,7 @@ class InquilinosRepository(private val database: RentaCuartoDatabase) {
         }
     }
 
+    /** Elimina un inquilino solo cuando no existen contratos históricos asociados. */
     suspend fun eliminar(inquilino: InquilinoEntity) {
         database.withTransaction {
             require(contratoDao.contarPorInquilino(inquilino.id) == 0) {

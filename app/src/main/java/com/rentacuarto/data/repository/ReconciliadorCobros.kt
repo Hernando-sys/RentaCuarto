@@ -8,6 +8,7 @@ import com.rentacuarto.data.local.entity.AplicacionAbonoEntity
  * Las devoluciones reducen el importe disponible del abono original sin crear importes negativos.
  */
 internal object ReconciliadorCobros {
+    /** Reconstruye las aplicaciones FIFO de los cobros vigentes, descontando devoluciones y respetando las rentas no anuladas. */
     suspend fun redistribuir(database: RentaCuartoDatabase, contratoId: Int) {
         val rentas = database.rentaDao().listarAhora(contratoId).filterNot { it.anulada }
         val cargosVigentes = database.cargoServicioDao().listarPorContratoAhora(contratoId)

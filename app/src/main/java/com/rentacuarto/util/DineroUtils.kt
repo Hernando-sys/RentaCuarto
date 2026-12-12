@@ -5,6 +5,7 @@ import java.math.RoundingMode
 
 /** Los montos se guardan como Long en céntimos, no como Float o Double. */
 object DineroUtils {
+    /** Valida un importe decimal positivo con hasta dos decimales y lo convierte exactamente a céntimos. */
     fun convertirACentimos(texto: String): Long {
         val valor = texto.trim().replace(',', '.')
         require(valor.isNotBlank()) { "Ingresa la renta mensual." }
@@ -22,6 +23,7 @@ object DineroUtils {
         }
     }
 
+    /** Formatea un importe en céntimos con dos decimales y el prefijo de soles. */
     fun mostrar(centimos: Long): String {
         return "S/ " + BigDecimal.valueOf(centimos, 2)
             .setScale(2, RoundingMode.UNNECESSARY).toPlainString()

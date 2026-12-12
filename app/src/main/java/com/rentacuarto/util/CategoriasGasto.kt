@@ -13,5 +13,6 @@ object CategoriasGasto {
 
     private val conjunto: Set<String> = valores.toSet()
 
+    /** Comprueba si una categoría pertenece al catálogo autorizado para registrar gastos. */
     fun contiene(categoria: String): Boolean = categoria in conjunto
 }

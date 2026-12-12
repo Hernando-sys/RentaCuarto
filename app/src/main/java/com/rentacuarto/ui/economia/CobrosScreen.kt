@@ -83,7 +83,7 @@ fun CobrosScreen(
         if (rentas.isNotEmpty()) {
             TarjetaRenta {
                 Text("Agregar cargo por servicio", style = MaterialTheme.typography.titleMedium)
-                SelectorEconomico("Renta", rentas.map { it.id to "${it.periodo} · #${it.id}" },
+                SelectorEconomico("Renta", rentas.map { it.id to "${it.periodo} · Vence ${it.fechaVencimiento}" },
                     rentaElegida) { rentaParaCargo = it }
                 SelectorTextoEconomico("Tipo", listOf("Agua", "Electricidad", "Internet", "Otros"),
                     tipoCargo, { tipoCargo = it })
@@ -120,10 +120,22 @@ fun CobrosScreen(
         abonos.forEach { abono ->
             TarjetaRenta {
                 Text("${abono.fecha} · ${soles(abono.montoCent)}", style = MaterialTheme.typography.titleSmall)
-                Text("${abono.medio} · Origen: ${abono.origen}" +
-                    if (abono.anulado) " · ANULADO" else "")
+                val medioVisible = when (abono.medio) {
+                    "YAPE" -> "Yape"
+                    "PLIN" -> "Plin"
+                    "EFECTIVO" -> "Efectivo"
+                    "TRANSFERENCIA" -> "Transferencia"
+                    else -> abono.medio
+                }
+                val origenVisible = when (abono.origen) {
+                    "EFECTIVO" -> "Pago recibido"
+                    "GARANTIA" -> "Aplicación de garantía"
+                    "DEVOLUCION" -> "Devolución"
+                    else -> "Movimiento"
+                }
+                Text("$medioVisible · $origenVisible" + if (abono.anulado) " · Anulado" else "")
                 if (abono.origen == "DEVOLUCION") {
-                    Text("Devolución vinculada al abono #${abono.abonoReferenciaId}")
+                    Text("Devolución asociada a un pago anterior.")
                 }
                 if (!abono.pagador.isNullOrBlank()) Text("Pagador: ${abono.pagador}")
                 if (!abono.anulado && abono.origen == "EFECTIVO") {
@@ -136,18 +148,16 @@ fun CobrosScreen(
                         TextButton(onClick = {
                             val texto = buildString {
                                 appendLine("RENTACUARTO · CONSTANCIA DE ABONO")
-                                appendLine("Contrato: #${abono.contratoId}")
-                                appendLine("Abono: #${abono.id}")
                                 appendLine("Fecha: ${abono.fecha}")
                                 appendLine("Importe recibido: ${soles(abono.montoCent)}")
-                                appendLine("Medio: ${abono.medio}")
+                                appendLine("Medio de pago: $medioVisible")
                                 if (!abono.pagador.isNullOrBlank()) appendLine("Pagador: ${abono.pagador}")
                                 appendLine("Origen: cobro efectivo")
                                 appendLine("Generado desde RentaCuarto")
                             }
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "Constancia de abono #${abono.id} · RentaCuarto")
+                                putExtra(Intent.EXTRA_SUBJECT, "Constancia de pago del ${abono.fecha} · RentaCuarto")
                                 putExtra(Intent.EXTRA_TEXT, texto)
                             }
                             try {
@@ -179,7 +189,7 @@ fun CobrosScreen(
         })
     }
     anulandoAbono?.let { item ->
-        ConfirmarOperacion("Anular abono", "¿Anular el abono #${item.id}? Los saldos se recalcularán.",
+        ConfirmarOperacion("Anular abono", "¿Anular el pago del ${item.fecha} por ${soles(item.montoCent)}? Los saldos se recalcularán.",
             { vm.anularAbono(item.id) }, { anulandoAbono = null })
     }
     editandoCargo?.let { item ->
@@ -189,7 +199,7 @@ fun CobrosScreen(
         })
     }
     anulandoCargo?.let { item ->
-        ConfirmarOperacion("Anular cargo", "¿Anular el cargo #${item.id}? Se redistribuirán los abonos.",
+        ConfirmarOperacion("Anular cargo", "¿Anular el cargo ${item.tipo} por ${soles(item.montoCent)}? Se redistribuirán los pagos.",
             { vm.anularCargo(item.id) }, { anulandoCargo = null })
     }
     devolviendoAbono?.let { item ->
@@ -200,6 +210,7 @@ fun CobrosScreen(
     }
 }
 
+/** Muestra el detalle económico de una renta, incluidos cargos, aplicaciones, saldo, vencimiento y acciones disponibles. */
 @Composable
 private fun RentaEconomica(vm: CobrosViewModel, renta: RentaEntity,
                            onEditarCargo: (CargoServicioEntity) -> Unit,
@@ -236,6 +247,7 @@ private fun RentaEconomica(vm: CobrosViewModel, renta: RentaEntity,
     }
 }
 
+/** Solicita los nuevos datos de un abono vigente para guardar una corrección trazable. */
 @Composable
 private fun DialogoCorregirAbono(item: AbonoEntity, onCerrar: () -> Unit,
     onGuardar: (String, String, String, String) -> Unit) {
@@ -243,7 +255,7 @@ private fun DialogoCorregirAbono(item: AbonoEntity, onCerrar: () -> Unit,
     var monto by remember(item.id) { mutableStateOf(DineroUtils.mostrar(item.montoCent).removePrefix("S/ ")) }
     var medio by remember(item.id) { mutableStateOf(item.medio) }
     var pagador by remember(item.id) { mutableStateOf(item.pagador.orEmpty()) }
-    AlertDialog(onDismissRequest = onCerrar, title = { Text("Corregir abono #${item.id}") },
+    AlertDialog(onDismissRequest = onCerrar, title = { Text("Corregir abono del ${item.fecha}") },
         text = { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             CampoEconomico("Fecha", fecha, { fecha = it })
             CampoEconomico("Importe S/", monto, { monto = it }, true)
@@ -255,13 +267,14 @@ private fun DialogoCorregirAbono(item: AbonoEntity, onCerrar: () -> Unit,
         dismissButton = { TextButton(onClick = onCerrar) { Text("Cancelar") } })
 }
 
+/** Permite editar el tipo, la descripción y el importe de un cargo de servicio. */
 @Composable
 private fun DialogoCorregirCargo(item: CargoServicioEntity, onCerrar: () -> Unit,
     onGuardar: (String, String, String) -> Unit) {
     var tipo by remember(item.id) { mutableStateOf(item.tipo) }
     var descripcion by remember(item.id) { mutableStateOf(item.descripcion) }
     var monto by remember(item.id) { mutableStateOf(DineroUtils.mostrar(item.montoCent).removePrefix("S/ ")) }
-    AlertDialog(onDismissRequest = onCerrar, title = { Text("Corregir cargo #${item.id}") },
+    AlertDialog(onDismissRequest = onCerrar, title = { Text("Corregir cargo: ${item.tipo}") },
         text = { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             CampoEconomico("Tipo", tipo, { tipo = it })
             CampoEconomico("Descripción", descripcion, { descripcion = it })
@@ -272,13 +285,14 @@ private fun DialogoCorregirCargo(item: CargoServicioEntity, onCerrar: () -> Unit
 }
 
 
+/** Recoge fecha, importe y medio para registrar una devolución vinculada al abono original. */
 @Composable
 private fun DialogoDevolucion(item: AbonoEntity, onCerrar: () -> Unit,
     onGuardar: (String, String, String) -> Unit) {
     var fecha by remember(item.id) { mutableStateOf(FechaUtils.hoy()) }
     var monto by remember(item.id) { mutableStateOf("") }
     var medio by remember(item.id) { mutableStateOf("TRANSFERENCIA") }
-    AlertDialog(onDismissRequest = onCerrar, title = { Text("Devolver abono #${item.id}") },
+    AlertDialog(onDismissRequest = onCerrar, title = { Text("Registrar devolución del ${item.fecha}") },
         text = { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Cobro original: ${soles(item.montoCent)}")
             CampoEconomico("Fecha de devolución (AAAA-MM-DD)", fecha, { fecha = it })

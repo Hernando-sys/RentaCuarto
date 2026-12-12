@@ -11,8 +11,10 @@ import com.rentacuarto.util.CategoriasGasto
 /** Registro, corrección y anulación lógica de gastos (RF15). */
 class GastosRepository(private val bd: RentaCuartoDatabase) {
     private val dao=bd.gastoDao()
+    /** Expone el flujo de gastos asociados a la propiedad seleccionada. */
     fun listar(propiedadId: Int): Flow<List<GastoEntity>> = dao.listarPorPropiedad(propiedadId)
 
+    /** Valida y registra o actualiza un gasto sin cambiar su propiedad ni reactivar registros anulados. */
     suspend fun guardar(id: Int=0, propiedadId: Int, fecha: String, categoria: String,
                         descripcion: String, montoCent: Long): Long = bd.withTransaction {
         LocalDate.parse(fecha)
@@ -32,6 +34,7 @@ class GastosRepository(private val bd: RentaCuartoDatabase) {
         }
     }
 
+    /** Anula lógicamente un gasto y conserva su fila para el historial. */
     suspend fun anular(id: Int) = bd.withTransaction {
         val original=dao.buscarPorId(id) ?: error("Gasto inexistente.")
         require(!original.anulado) { "El gasto ya está anulado." }

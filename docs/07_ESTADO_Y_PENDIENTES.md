@@ -1,8 +1,10 @@
 # 07 · Estado del proyecto y pendientes técnicos
 
-**Corte:** 11/12/2026. **Base:** proyecto `RentaCuarto_v1.1.0_corregido.zip`. **Versión declarada de la aplicación:** 1.1.0 (`versionCode=4`). El ZIP no contiene `.git`; el historial remoto de GitHub fue consultado por separado y se resume en `docs/11_EQUIPO_Y_GESTION.md` y `docs/17_AUDITORIA_INTEGRAL.md`.
+**Corte:** 11/12/2026. **Base:** ZIP `RentaCuarto-main.zip`, verificado contra el árbol Git del commit `16beb980d9a2ad025af53cbeee97cebb5b21b531` de `main`. **Versión declarada de la aplicación:** 1.1.0 (`versionCode=4`). El ZIP no contiene `.git`; el historial remoto de GitHub fue consultado por separado y se resume en `docs/11_EQUIPO_Y_GESTION.md`. La auditoría vigente de esta copia derivada es `docs/18_AUDITORIA_CIERRE_1.2.0.md`.
 
 ## 1. Resumen del paquete de correcciones
+
+> Este documento describe principalmente el estado técnico fuente 1.1.0. Los cambios de presentación/KDoc y las limitaciones del paquete derivado de cierre 1.2.0 se registran en `docs/18_AUDITORIA_CIERRE_1.2.0.md`.
 
 Se aplicaron cambios de código para las dos fases solicitadas, manteniendo Kotlin, Jetpack Compose, Material 3, ViewModels, repositorios y Room/SQLite. La base continúa con diez entidades y diez DAO; se agregaron campos a entidades existentes, sin incorporar una undécima tabla.
 
@@ -41,7 +43,7 @@ Los RF preexistentes continúan en el código. La matriz normativa y el backlog 
 - v2→v3: columna `propiedades.activa`.
 - v3→v4: columna `rentas.anulada`; `abonos.abono_referencia_id` con FK autoreferenciada; reconstrucción de `aplicaciones_abono` para preservar la FK hacia abonos mientras se amplía la tabla.
 - No se utiliza migración destructiva.
-- La exportación de esquemas está habilitada y KSP apunta a `app/schemas`. **Los JSON del esquema todavía no se generaron**, porque no fue posible ejecutar KSP/Gradle en este entorno.
+- La exportación de esquemas está habilitada y KSP apunta a `app/schemas`. El snapshot `4.json` de Room v4 está presente. No se incluyen snapshots históricos v1–v3 y no fue posible regenerar/validar KSP en el entorno de este cierre.
 
 ## 3. Validaciones realizadas y no realizadas
 
@@ -66,12 +68,12 @@ Los RF preexistentes continúan en el código. La matriz normativa y el backlog 
 
 ## 4. Pendientes reales
 
-1. Ejecutar KSP/Gradle en un entorno con JDK, Android SDK 37 y acceso a la distribución Gradle; generar y guardar `app/schemas/com.rentacuarto.data.local.RentaCuartoDatabase/4.json` y el snapshot anterior generado por Room.
+1. Ejecutar KSP/Gradle en un entorno con JDK, Android SDK 37 y acceso a la distribución Gradle; generar y versionar los snapshots históricos que falten (v1–v3), y regenerar/comparar el snapshot v4 mediante KSP en un entorno Gradle/Android.
 2. Ejecutar la suite unitaria e instrumentada completa, resolver cualquier fallo y guardar reportes.
 3. Validar migración real con datos representativos Room v1/v2/v3 a v4; la simulación SQLite no reemplaza `Room`/SQLite en Android.
 4. Probar API 24 y una API superior, backup/transfer, modo avión, accesibilidad y rendimiento del dispositivo de referencia RNF02/RNF03/RNF07/RNF13.
 5. Confirmar si se requiere historial inmutable de cambios en cargos/gastos y bitácora detallada por evento para garantías. El modelo UML vigente usa diez entidades y no ofrece esas versiones; no se añadió una tabla no aprobada.
-6. Ejecutar el workflow `Android CI` en GitHub y resolver cualquier fallo; la definición YAML está presente, pero este paquete no incluye un run completado.
+6. Ejecutar el workflow `Android CI` en GitHub y resolver cualquier fallo; la definición YAML se incluye en este paquete, pero no se dispone de un run completado de GitHub Actions.
 7. Preparar APK/Release solo después de QA.
 8. La política actual deshabilita el respaldo automático. Si el producto requiere restauración o traslado de datos, definir un mecanismo explícito y protegido como alcance aparte.
 

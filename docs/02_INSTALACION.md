@@ -4,7 +4,7 @@
 
 - Android Studio compatible con la cadena de Android Gradle Plugin (AGP) y Gradle declarada en el repositorio.
 - Android SDK API 37 para `compileSdk` y `targetSdk`.
-- JDK 25 para Gradle: `gradle/gradle-daemon-jvm.properties` fija `toolchainVersion=25`; el plugin Foojay puede aprovisionarlo si el entorno lo permite. Android Studio debe usar la configuración Gradle JDK compatible con el wrapper 9.6.0 y AGP 9.5.2.
+- JDK 25 para Gradle: `gradle/gradle-daemon-jvm.properties` fija `toolchainVersion=25`; el plugin Foojay puede aprovisionarlo si el entorno lo permite. Android Studio debe usar la configuración Gradle JDK compatible con el wrapper 9.6.0 y AGP 9.5.3 (version catalog).
 - Emulador o dispositivo Android API 24 o superior.
 - Internet durante la primera sincronización para descargar dependencias. La aplicación instalada no requiere conexión para el núcleo local.
 

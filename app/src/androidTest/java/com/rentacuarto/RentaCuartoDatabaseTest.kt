@@ -19,12 +19,15 @@ import org.junit.runner.RunWith
 class RentaCuartoDatabaseTest {
     private lateinit var bd: RentaCuartoDatabase
 
+    /** Crea una base Room en memoria para probar las relaciones y operaciones de persistencia. */
     @Before fun preparar() {
         val contexto=InstrumentationRegistry.getInstrumentation().targetContext
         bd=Room.inMemoryDatabaseBuilder(contexto, RentaCuartoDatabase::class.java).build()
     }
+    /** Cierra la base Room utilizada por los escenarios de persistencia. */
     @After fun cerrar() = bd.close()
 
+    /** Verifica que Room persiste una propiedad y una habitación relacionada. */
     @Test fun insertaPropiedadYHabitacion() = runBlocking {
         val propiedad=bd.propiedadDao().insertar(PropiedadEntity(
             nombre="Casa DEMO",direccion="Calle 1",tipo="CASA")).toInt()
@@ -33,6 +36,7 @@ class RentaCuartoDatabaseTest {
         assertEquals(1,bd.habitacionDao().listarPorPropiedad(propiedad).first().size)
     }
 
+    /** Comprueba que un contrato activo ocupa su habitación y que el fin real la libera según el intervalo definido. */
     @Test fun contratoOcupaYLaFinalizacionLiberaHabitacion() = runBlocking {
         val propiedad=bd.propiedadDao().insertar(PropiedadEntity(
             nombre="Casa DEMO",direccion="Calle 1",tipo="CASA")).toInt()
@@ -48,6 +52,7 @@ class RentaCuartoDatabaseTest {
         assertTrue(!bd.contratoDao().habitacionesOcupadas("2026-03-01").first().contains(room))
     }
 
+    /** Verifica la idempotencia de generación de rentas, la persistencia del cargo y la distribución de dos abonos. */
     @Test fun generaRentaConCargoYDosAbonosSinDuplicarla() = runBlocking {
         val propiedad=bd.propiedadDao().insertar(PropiedadEntity(
             nombre="Casa",direccion="Calle 1",tipo="CASA")).toInt()
@@ -72,6 +77,7 @@ class RentaCuartoDatabaseTest {
         assertEquals(0L,bd.garantiaDao().buscarPorContrato(idContrato)?.recibidoCent ?: -1L)
     }
 
+    /** Comprueba que el resultado económico incluye cobros efectivos y gastos, sin contabilizar aplicaciones internas de garantía. */
     @Test fun gastosYResultadoExcluyenAplicacionInternaGarantia() = runBlocking {
         val p=bd.propiedadDao().insertar(PropiedadEntity(
             nombre="Casa",direccion="Calle 1",tipo="CASA")).toInt()

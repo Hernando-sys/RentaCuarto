@@ -20,12 +20,18 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
     private val aplicaciones = bd.aplicacionAbonoDao()
     private val garantias = bd.garantiaDao()
 
+    /** Expone el flujo observable de rentas vinculadas al contrato indicado. */
     fun listarRentas(contratoId: Int): Flow<List<RentaEntity>> = rentas.listarPorContrato(contratoId)
+    /** Expone el flujo observable de cargos asociados a una renta. */
     fun listarCargos(rentaId: Int): Flow<List<CargoServicioEntity>> = cargos.listarPorRenta(rentaId)
+    /** Expone el flujo observable de movimientos económicos del contrato. */
     fun listarAbonos(contratoId: Int): Flow<List<AbonoEntity>> = abonos.listarPorContrato(contratoId)
+    /** Expone el flujo de aplicaciones que cubren una renta concreta. */
     fun listarAplicaciones(rentaId: Int): Flow<List<AplicacionAbonoEntity>> = aplicaciones.listarPorRenta(rentaId)
+    /** Expone el flujo de aplicaciones de todos los abonos de un contrato. */
     fun listarAplicacionesContrato(contratoId: Int): Flow<List<AplicacionAbonoEntity>> =
         aplicaciones.observarContrato(contratoId)
+    /** Expone el flujo observable de la garantía asociada al contrato. */
     fun observarGarantia(contratoId: Int): Flow<List<GarantiaEntity>> = garantias.observar(contratoId)
 
     /** Devuelve el ID existente si el contrato-periodo ya fue generado. */
@@ -71,6 +77,7 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
             id
         }
 
+    /** Modifica un cargo vigente y redistribuye los abonos del contrato dentro de la misma transacción. */
     suspend fun editarCargo(id: Int, tipo: String, descripcion: String, montoCent: Long) = bd.withTransaction {
         require(tipo.isNotBlank() && montoCent > 0L) { "Tipo e importe de cargo inválidos." }
         val actual = cargos.buscarPorId(id) ?: error("Cargo inexistente.")
@@ -83,6 +90,7 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
         ReconciliadorCobros.redistribuir(bd, contratoId)
     }
 
+    /** Anula lógicamente un cargo y vuelve a calcular la distribución de abonos del contrato. */
     suspend fun anularCargo(id: Int) = bd.withTransaction {
         val actual = cargos.buscarPorId(id) ?: error("Cargo inexistente.")
         require(!actual.anulado) { "El cargo ya está anulado." }
@@ -94,6 +102,7 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
         ReconciliadorCobros.redistribuir(bd, contratoId)
     }
 
+    /** Registra un cobro efectivo validado y redistribuye su importe mediante FIFO. */
     suspend fun registrarAbono(contratoId: Int, fechaIso: String, montoCent: Long,
                               medio: String, pagador: String?=null): Long = bd.withTransaction {
         require(contratos.buscarPorId(contratoId) != null) { "Contrato inexistente." }
@@ -131,6 +140,7 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
         nuevo
     }
 
+    /** Anula un abono efectivo sin borrar su antecedente y recalcula las aplicaciones del contrato. */
     suspend fun anularAbono(id: Int) = bd.withTransaction {
         val actual=abonos.buscarPorId(id) ?: error("Abono inexistente.")
         require(!actual.anulado && actual.origen=="EFECTIVO") {
@@ -241,6 +251,7 @@ class CobrosRepository(private val bd: RentaCuartoDatabase) {
         }
     }
 
+    /** Rechaza fechas de movimiento futuras para mantener la cronología admitida por las reglas de negocio. */
     private fun validarFechaMovimiento(fechaIso: String) {
         val fecha = LocalDate.parse(fechaIso)
         require(!fecha.isAfter(LocalDate.now())) { "La fecha del movimiento no puede ser futura." }

@@ -21,8 +21,9 @@ La especificación académica define el producto objetivo; las matrices de traza
 | 13 | [`10_HOJA_DE_RUTA.md`](10_HOJA_DE_RUTA.md) | Fases y dependencias; el detalle está en backlog. |
 | 14 | [`11_EQUIPO_Y_GESTION.md`](11_EQUIPO_Y_GESTION.md) | Responsabilidad funcional del Grupo 6, revisión cruzada y evidencia Git disponible. |
 | 15 | [`12_AUDITORIA_USAGES.md`](12_AUDITORIA_USAGES.md) | Procedimiento de referencias y código sin uso. |
-| 16 | [`17_AUDITORIA_INTEGRAL.md`](17_AUDITORIA_INTEGRAL.md) | Hallazgos, correcciones y evidencia/limitaciones de validación. |
-| 17 | [`15_ENTREGA_FINAL_Y_VALIDACION.md`](15_ENTREGA_FINAL_Y_VALIDACION.md) | Procedimiento de entrega y registro QA. |
+| 16 | [`17_AUDITORIA_INTEGRAL.md`](17_AUDITORIA_INTEGRAL.md) | Auditoría del cierre anterior 1.1.0; referencia histórica. |
+| 17 | [`15_ENTREGA_FINAL_Y_VALIDACION.md`](15_ENTREGA_FINAL_Y_VALIDACION.md) | Procedimiento de entrega y registro QA del paquete 1.1.0. |
+| 18 | [`18_AUDITORIA_CIERRE_1.2.0.md`](18_AUDITORIA_CIERRE_1.2.0.md) | Auditoría vigente de la copia recibida, cambios del cierre, validaciones reales y pendientes. |
 
 ## Fuentes académicas y diagramas
 

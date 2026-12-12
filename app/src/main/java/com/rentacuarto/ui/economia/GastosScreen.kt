@@ -16,6 +16,7 @@ import com.rentacuarto.util.FechaUtils
 import com.rentacuarto.util.CategoriasGasto
 import java.time.YearMonth
 
+/** Muestra y permite mantener los gastos de una propiedad, además de consultar su resumen mensual. */
 @Composable
 fun GastosScreen(vm: GastosViewModel, propiedadesVM: PropiedadesViewModel) {
     val propiedades by propiedadesVM.propiedades.collectAsState()
@@ -93,6 +94,7 @@ fun GastosScreen(vm: GastosViewModel, propiedadesVM: PropiedadesViewModel) {
     }
 }
 
+/** Recoge la fecha, categoría, descripción e importe de un gasto nuevo o existente. */
 @Composable
 private fun DialogoGasto(gasto: GastoEntity, onCerrar: () -> Unit,
     onGuardar: (String, String, String, String) -> Unit) {
@@ -100,7 +102,7 @@ private fun DialogoGasto(gasto: GastoEntity, onCerrar: () -> Unit,
     var categoria by remember(gasto.id) { mutableStateOf(gasto.categoria) }
     var descripcion by remember(gasto.id) { mutableStateOf(gasto.descripcion) }
     var monto by remember(gasto.id) { mutableStateOf(DineroUtils.mostrar(gasto.montoCent).removePrefix("S/ ")) }
-    AlertDialog(onDismissRequest = onCerrar, title = { Text("Editar gasto #${gasto.id}") },
+    AlertDialog(onDismissRequest = onCerrar, title = { Text("Editar gasto del ${gasto.fecha} · ${gasto.categoria}") },
         text = { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             CampoEconomico("Fecha", fecha, { fecha = it })
             SelectorTextoEconomico("Categoría", CategoriasGasto.valores, categoria, { categoria = it })

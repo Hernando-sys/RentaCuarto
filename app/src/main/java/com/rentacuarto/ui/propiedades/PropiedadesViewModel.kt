@@ -18,6 +18,7 @@ class PropiedadesViewModel(private val repository: PropiedadesRepository) : View
     val propiedades = repository.listarPropiedades()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** Expone el flujo de la propiedad solicitada para mostrar sus datos. */
     fun listarPorId(id: Int): Flow<List<PropiedadEntity>> = repository.listarPropiedadPorId(id)
 
     /** El callback entrega null si se guardó o el texto del error si falló. */
@@ -35,6 +36,7 @@ class PropiedadesViewModel(private val repository: PropiedadesRepository) : View
         }
     }
 
+    /** Solicita archivar la propiedad conservando sus habitaciones y registros históricos. */
     fun archivar(propiedad: PropiedadEntity, onResultado: (String?) -> Unit) {
         viewModelScope.launch {
             try {
@@ -47,6 +49,7 @@ class PropiedadesViewModel(private val repository: PropiedadesRepository) : View
             }
         }
     }
+    /** Solicita reactivar una propiedad previamente archivada. */
     fun reactivar(propiedad: PropiedadEntity, onResultado: (String?) -> Unit) {
         viewModelScope.launch {
             try {

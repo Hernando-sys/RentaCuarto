@@ -17,12 +17,15 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ValidacionesNegocioTest {
     private lateinit var bd: RentaCuartoDatabase
+    /** Construye una base de datos Room en memoria para validar restricciones del dominio. */
     @Before fun iniciar() {
         bd=Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,
             RentaCuartoDatabase::class.java).build()
     }
+    /** Cierra la base de datos en memoria al terminar el escenario de validación. */
     @After fun cerrar() { bd.close() }
 
+    /** Inserta datos mínimos de propiedad, habitación e inquilino y devuelve sus identificadores para las pruebas. */
     private suspend fun datos(): Triple<Int,Int,Int> {
         val p=bd.propiedadDao().insertar(PropiedadEntity(
             nombre="Casa",direccion="Av. Ejemplo",tipo="CASA")).toInt()
@@ -32,6 +35,7 @@ class ValidacionesNegocioTest {
         return Triple(p,h,i)
     }
 
+    /** Comprueba que no se puede registrar otro contrato en una habitación cuyo contrato anterior no tiene fin real. */
     @Test fun impideSegundoContratoSinFinalizar() = runBlocking {
         val (_,h,i)=datos()
         val repo=ContratosRepository(bd)
@@ -46,6 +50,7 @@ class ValidacionesNegocioTest {
     }
 
 
+    /** Verifica que la disponibilidad respeta los límites de inicio y fin real del contrato en la fecha consultada. */
     @Test fun disponibilidadPuntualRespetaInicioYFinReal() = runBlocking {
         val (_, h, i) = datos()
         val hoy = java.time.LocalDate.now()
@@ -61,6 +66,7 @@ class ValidacionesNegocioTest {
         assertTrue(h in bd.contratoDao().habitacionesOcupadas(fin.minusDays(1).toString()).first())
     }
 
+    /** Comprueba que puede iniciarse un contrato futuro cuando el contrato anterior ya tiene un fin real confirmado. */
     @Test fun permiteNuevoContratoFuturoTrasCierreRealConfirmado() = runBlocking {
         val (_, h, i) = datos()
         val hoy = java.time.LocalDate.now()
@@ -78,6 +84,7 @@ class ValidacionesNegocioTest {
         assertEquals(nuevoInicio.toString(), contratos.maxBy { it.id }.fechaInicio)
     }
 
+    /** Verifica que el repositorio impide registrar dos inquilinos con el mismo DNI. */
     @Test fun dniDuplicadoSeRechaza() = runBlocking {
         datos()
         try {
@@ -88,6 +95,7 @@ class ValidacionesNegocioTest {
         }
     }
 
+    /** Comprueba que un cobro de importe cero y un movimiento interno de garantía no se aceptan como pago efectivo. */
     @Test fun cobroNoAdmiteCeroNiGarantiaComoPagoReal() = runBlocking {
         val (_,h,i)=datos()
         ContratosRepository(bd).registrar(h,i,"2026-01-01","2026-01-10","","500","1","0")
@@ -100,6 +108,7 @@ class ValidacionesNegocioTest {
         assertTrue(bd.abonoDao().vigentesPorContrato(c).isEmpty())
     }
 
+    /** Verifica que no se puede registrar un abono con una fecha posterior a la fecha local actual. */
     @Test fun abonoConFechaFuturaSeRechaza() = runBlocking {
         val (_, h, i) = datos()
         ContratosRepository(bd).registrar(h, i, "2026-01-01", "2026-01-10", "", "500", "0", "0")
@@ -114,6 +123,7 @@ class ValidacionesNegocioTest {
         assertTrue(bd.abonoDao().vigentesPorContrato(contratoId).isEmpty())
     }
 
+    /** Comprueba que la devolución o aplicación de garantía no puede superar el importe recibido. */
     @Test fun noSePuedeLiquidarMasGarantiaQueLoRecibido() = runBlocking {
         val (_,h,i)=datos()
         ContratosRepository(bd).registrar(h,i,"2026-01-01","2026-01-10","","500","1","0")
@@ -126,6 +136,7 @@ class ValidacionesNegocioTest {
         assertEquals(0L,bd.garantiaDao().buscarPorContrato(c)!!.devueltoCent)
     }
 
+    /** Verifica que anular un gasto lo excluye del resultado mensual sin eliminar su registro. */
     @Test fun gastoAnuladoNoApareceEnResultado() = runBlocking {
         val (p,_,_)=datos()
         val repo=GastosRepository(bd)
@@ -136,6 +147,7 @@ class ValidacionesNegocioTest {
         assertEquals(0L,repo.resultadoMensual(p,"2026-01").gastosCent)
     }
 
+    /** Comprueba que no se puede registrar un contrato nuevo en una propiedad archivada. */
     @Test fun propiedadArchivadaNoAdmiteContratoNuevo() = runBlocking {
         val (p,h,i)=datos()
         val repoPropiedades=PropiedadesRepository(bd)
@@ -148,6 +160,7 @@ class ValidacionesNegocioTest {
         }
     }
 
+    /** Verifica que el aviso de cierre calcula deuda pendiente y garantía recibida aún no liquidada. */
     @Test fun cierreInformaDeudaYGarantiaRecibida() = runBlocking {
         val (_,h,i)=datos()
         ContratosRepository(bd).registrar(h,i,"2026-01-01","2026-01-10","","500","1","0")

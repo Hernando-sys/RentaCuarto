@@ -20,6 +20,7 @@ fun CampoEconomico(etiqueta: String, valor: String, alCambiar: (String) -> Unit,
         keyboardOptions = KeyboardOptions(keyboardType = if (numerico) KeyboardType.Decimal else KeyboardType.Text))
 }
 
+/** Presenta opciones con identificador y etiqueta, y notifica el identificador elegido. */
 @Composable
 fun SelectorEconomico(etiqueta: String, opciones: List<Pair<Int, String>>,
                       seleccionado: Int, alSeleccionar: (Int) -> Unit) {
@@ -43,6 +44,7 @@ fun SelectorEconomico(etiqueta: String, opciones: List<Pair<Int, String>>,
     }
 }
 
+/** Presenta una lista de etiquetas de texto y notifica la opción seleccionada. */
 @Composable
 fun SelectorTextoEconomico(etiqueta: String, opciones: List<String>,
                            seleccionado: String, alSeleccionar: (String) -> Unit) {
@@ -65,16 +67,19 @@ fun SelectorTextoEconomico(etiqueta: String, opciones: List<String>,
     }
 }
 
+/** Adapta la lista de contratos al selector económico común para elegir el contrato activo en pantalla. */
 @Composable
 fun SelectorContrato(contratos: List<ContratoEntity>, id: Int, alSeleccionar: (Int) -> Unit) =
     SelectorEconomico("Contrato", contratos.map {
-        it.id to "Contrato #${it.id} · Habitación ${it.habitacionId} · ${it.fechaInicio}"
+        it.id to "Inicio ${it.fechaInicio} · Fin pactado ${it.fechaFinPactada ?: "sin fecha"}"
     }, id, alSeleccionar)
 
+/** Adapta las propiedades al selector económico común y devuelve la propiedad elegida. */
 @Composable
 fun SelectorPropiedad(propiedades: List<PropiedadEntity>, id: Int, alSeleccionar: (Int) -> Unit) =
     SelectorEconomico("Propiedad", propiedades.map { it.id to it.nombre }, id, alSeleccionar)
 
+/** Muestra el estado de una operación económica, el indicador de actividad y los mensajes del ViewModel. */
 @Composable
 fun MensajeEconomico(vm: ViewModelOperaciones) {
     val mensaje by vm.mensaje.collectAsState()
@@ -85,6 +90,7 @@ fun MensajeEconomico(vm: ViewModelOperaciones) {
     }
 }
 
+/** Solicita confirmación antes de ejecutar una acción y cierra el diálogo al confirmar o cancelar. */
 @Composable
 fun ConfirmarOperacion(titulo: String, descripcion: String,
                       onConfirmar: () -> Unit, onCerrar: () -> Unit) {
@@ -94,4 +100,5 @@ fun ConfirmarOperacion(titulo: String, descripcion: String,
         dismissButton = { TextButton(onClick = onCerrar) { Text("Cancelar") } })
 }
 
+/** Formatea un importe expresado en céntimos como moneda peruana. */
 fun soles(cent: Long): String = DineroUtils.mostrar(cent)

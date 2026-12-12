@@ -62,7 +62,7 @@ La responsabilidad es funcional para coordinar la obtención de evidencia; no im
 | RNF11–RNF12 | Tests instrumentados presentes, no ejecutados | Duplicidad, solapamiento, atomicidad, rollback y migración Room. | QA pendiente. | Huanacuni Gomez Jean Carlos / Quispe Ñahui Alvaro Jesus |
 | RNF13 | Sin resultados de dos dispositivos/configuraciones | Ejecutar unitarios e instrumentados en al menos dos configuraciones y guardar logs. | No acreditado. | Equipo completo |
 | RNF14 | Stack identificado en build y código | Comparar Kotlin/Compose/Material3/ViewModel/Repository/Room y registrar entorno del equipo. | Arquitectura encontrada; IDE/JDK real del equipo por acreditar. | Huanacuni Gomez Jean Carlos |
-| RNF15–RNF16 | GitHub revisado; no hay paquete externo de herramientas | Aportar branches/PR/reviews y evidencia de prototipos/tablero/documentos/diagramas. | 14 commits visibles, 2 ramas, 1 PR fusionada sin reviews visibles; Jira/Figma/BPMN no acreditados en el ZIP. | Equipo completo |
+| RNF15–RNF16 | GitHub revisado; no hay paquete externo de herramientas | Aportar branches/PR/reviews y evidencia de prototipos/tablero/documentos/diagramas. | 15 commits visibles, 2 ramas, 1 PR fusionada sin reviews visibles; Jira/Figma/BPMN no acreditados en el ZIP. | Equipo completo |
 
 ## Decisión documental
 

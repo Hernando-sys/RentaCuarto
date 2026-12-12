@@ -30,6 +30,7 @@ object CalculosCobros {
         return salida
     }
 
+    /** Determina el estado calculado de una renta a partir del exigible, lo aplicado, el vencimiento y la fecha de corte. */
     fun estadoRenta(exigibleCent: Long, aplicadoCent: Long, vencimiento: String,
                     fechaCorte: LocalDate): String {
         require(exigibleCent >= 0L && aplicadoCent >= 0L && aplicadoCent <= exigibleCent)
@@ -40,6 +41,7 @@ object CalculosCobros {
         }
     }
 
+    /** Calcula el saldo del contrato restando los abonos imputables al total exigible con detección de desbordamiento. */
     fun saldoContrato(exigibleCent: Long, abonosImputablesCent: Long): Long =
         Math.subtractExact(exigibleCent, abonosImputablesCent)
 

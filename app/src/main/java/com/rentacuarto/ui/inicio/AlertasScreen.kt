@@ -58,7 +58,7 @@ fun AlertasScreen(
                 val nombre = inquilinos.find { it.id == contrato.inquilinoId }?.nombres ?: "Inquilino"
                 HorizontalDivider()
                 Text(nombre, style = MaterialTheme.typography.titleSmall)
-                Text("Contrato #${contrato.id} · ${DineroUtils.mostrar(deudaPorContrato[contrato.id] ?: 0L)}")
+                Text("Deuda pendiente: ${DineroUtils.mostrar(deudaPorContrato[contrato.id] ?: 0L)}")
                 TextButton(onClick = { onContrato(contrato.id) }) { Text("Ver contrato") }
             }
         }
@@ -77,7 +77,7 @@ fun AlertasScreen(
                 val nombre = inquilinos.find { it.id == contrato.inquilinoId }?.nombres ?: "Inquilino"
                 HorizontalDivider()
                 Text(nombre, style = MaterialTheme.typography.titleSmall)
-                TextoSecundario("Contrato #${contrato.id} · Fin pactado: ${contrato.fechaFinPactada}")
+                TextoSecundario("Inicio: ${contrato.fechaInicio} · Fin pactado: ${contrato.fechaFinPactada}")
                 EtiquetaEstado("Próximo a finalizar", alerta = true)
                 TextButton(onClick = { onContrato(contrato.id) }) { Text("Ver contrato") }
             }

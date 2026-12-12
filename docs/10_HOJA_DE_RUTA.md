@@ -13,7 +13,7 @@ Esta hoja de ruta presenta una secuencia retrospectiva de consolidación por dep
 
 ## Estado del paquete 1.1.0 (11/12/2026)
 
-La rama fuente incluye los cambios principales de estabilización y cobertura de RF, corrección de cancelación de estados obsoletos, versión Android 1.1.0, workflow CI configurado, backlog definitivo y documentación/diagramas Room v4. La compilación, KSP, tests Android, mediciones y primer run de CI siguen pendientes de ejecución externa; no se marca el cierre de QA.
+La rama fuente incluye los cambios principales de estabilización y cobertura de RF, corrección de cancelación de estados obsoletos, versión Android 1.1.0, workflow CI incorporado en `.github/workflows/android-ci.yml` (sin run acreditado), backlog definitivo y documentación/diagramas Room v4. La compilación, KSP, tests Android, mediciones y primer run de CI siguen pendientes de ejecución externa; no se marca el cierre de QA.
 
 ## Dependencias críticas
 

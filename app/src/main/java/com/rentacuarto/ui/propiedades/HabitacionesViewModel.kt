@@ -19,14 +19,17 @@ class HabitacionesViewModel(private val repository: PropiedadesRepository) : Vie
     val idsOcupadas = repository.habitacionesOcupadas(FechaUtils.hoy())
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** Expone el flujo de habitaciones pertenecientes a la propiedad seleccionada. */
     fun listarPorPropiedad(propiedadId: Int): Flow<List<HabitacionEntity>> =
         repository.listarHabitacionesPorPropiedad(propiedadId)
 
     /** Identificadores ocupados en la fecha elegida, no únicamente en la fecha actual. */
     fun idsOcupadasEn(fechaIso: String): Flow<List<Int>> = repository.habitacionesOcupadas(fechaIso)
 
+    /** Expone el flujo de la habitación solicitada para consultar o editar sus datos. */
     fun listarPorId(id: Int): Flow<List<HabitacionEntity>> = repository.listarHabitacionPorId(id)
 
+    /** Ejecuta el alta o edición validada de una habitación y comunica el resultado a la pantalla. */
     fun guardar(id: Int, propiedadId: Int, codigo: String, descripcion: String,
                 onResultado: (String?) -> Unit) {
         viewModelScope.launch {
@@ -41,6 +44,7 @@ class HabitacionesViewModel(private val repository: PropiedadesRepository) : Vie
         }
     }
 
+    /** Solicita la eliminación permitida de una habitación y comunica errores de integridad. */
     fun eliminar(habitacion: HabitacionEntity, onResultado: (String?) -> Unit) {
         viewModelScope.launch {
             try {

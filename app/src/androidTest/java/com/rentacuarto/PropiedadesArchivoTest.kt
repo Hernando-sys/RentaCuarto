@@ -18,13 +18,16 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PropiedadesArchivoTest {
     private lateinit var db: RentaCuartoDatabase
+    /** Abre una base Room en memoria para probar archivo y reactivación de propiedades. */
     @Before fun crear() {
         db = Room.inMemoryDatabaseBuilder(
             InstrumentationRegistry.getInstrumentation().targetContext,
             RentaCuartoDatabase::class.java).build()
     }
+    /** Cierra la base de datos de prueba al finalizar cada escenario. */
     @After fun cerrar() { db.close() }
 
+    /** Verifica que archivar y reactivar una propiedad conserva la habitación y sus relaciones. */
     @Test fun archivarYReactivarPreservaHabitacion() = runBlocking {
         val p = db.propiedadDao().insertar(PropiedadEntity(
             nombre="Casa prueba", direccion="Av. Ejemplo", tipo="CASA")).toInt()
@@ -39,6 +42,7 @@ class PropiedadesArchivoTest {
         assertTrue(repo.listarArchivadas().first().isEmpty())
     }
 
+    /** Comprueba que el repositorio rechaza dos habitaciones con el mismo código dentro de una propiedad. */
     @Test fun codigoRepetidoDeHabitacionEsRechazado() = runBlocking {
         val p = db.propiedadDao().insertar(PropiedadEntity(
             nombre="Casa prueba", direccion="Av. Ejemplo", tipo="CASA")).toInt()

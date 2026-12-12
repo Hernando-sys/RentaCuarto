@@ -52,7 +52,7 @@ fun GarantiasScreen(vm: CobrosViewModel, contratosVM: ContratosViewModel, idInic
                 CampoEconomico("Importe recibido S/", recibir, { recibir = it }, true)
                 Button(onClick = { vm.recibirGarantia(contratoId, recibir) },
                     modifier = Modifier.fillMaxWidth()) { Text("Guardar recepción") }
-                Text("El pacto no registra automáticamente dinero. La versión 1.0 conserva importes acumulados; aún no tiene bitácora por fecha/medio.",
+                Text("El pacto no registra automáticamente dinero. El resumen muestra los importes totales recibidos, devueltos y aplicados; no incluye el detalle individual de cada movimiento.",
                     style = MaterialTheme.typography.bodySmall)
             }
             TarjetaRenta {

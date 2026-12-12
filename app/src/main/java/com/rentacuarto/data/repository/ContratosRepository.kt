@@ -14,9 +14,12 @@ class ContratosRepository(private val database: RentaCuartoDatabase) {
     private val habitacionDao = database.habitacionDao()
     private val inquilinoDao = database.inquilinoDao()
 
+    /** Expone el flujo de contratos almacenados para alimentar el listado de la interfaz. */
     fun listar(): Flow<List<ContratoEntity>> = contratoDao.listar()
+    /** Expone el flujo del contrato identificado para mostrar su detalle. */
     fun listarPorId(id: Int): Flow<List<ContratoEntity>> = contratoDao.listarPorId(id)
 
+    /** Valida y registra el fin real, anula obligaciones posteriores y reconcilia abonos dentro de una transacción. */
     suspend fun finalizar(id: Int, fechaFinTexto: String) {
         val fechaFin = FechaUtils.leer(fechaFinTexto, "La fecha de fin real")
         database.withTransaction {
@@ -33,6 +36,7 @@ class ContratosRepository(private val database: RentaCuartoDatabase) {
         }
     }
 
+    /** Valida los datos y la disponibilidad temporal, y registra contrato y garantía pactada atómicamente. */
     suspend fun registrar(
         habitacionId: Int,
         inquilinoId: Int,

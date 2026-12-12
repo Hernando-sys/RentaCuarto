@@ -25,13 +25,10 @@ El catálogo conserva las 18 figuras del UML académico. Las figuras 13, 15 y 17
 
 El esquema físico y sus diferencias se documentan en `../04_MODELO_DE_DATOS.md`.
 
-## Fuentes editables de los diagramas actualizados
+## Fuentes de edición
 
-Los diagramas modificados se generan desde Graphviz DOT para conservar una fuente legible y editable:
+El ZIP de `main` recibido contiene las 18 figuras exportadas en PNG y el presente índice, pero **no contiene los archivos fuente Graphviz `.dot`** que se mencionaban en versiones anteriores de esta documentación. Por tanto, las figuras no pueden regenerarse ni editarse a nivel de diagrama desde este paquete. No se reconstruyeron archivos `.dot` a partir de imágenes para evitar presentar una fuente inferida como original.
 
-- `src/07-actividad-devolucion-abono-room-v4.dot` → `07-actividad-abonos.png`.
-- `src/13-modelo-clases-room-v4.dot` → `13-modelo-clases.png`.
-- `src/15-estados-renta-room-v4.dot` → `15-estados-renta.png`.
-- `src/17-modelo-entidad-relacion-room-v4.dot` → `17-modelo-entidad-relacion.png`.
+Para modificar o regenerar las cuatro figuras asociadas al modelo Room v4, el equipo debe recuperar y adjuntar sus fuentes originales: `07-actividad-abonos`, `13-modelo-clases`, `15-estados-renta` y `17-modelo-entidad-relacion`. Si se recuperan, una salida PNG puede regenerarse con Graphviz usando `dot -Tpng -Gdpi=160 archivo.dot -o archivo.png`.
 
-Regeneración: `dot -Tpng -Gdpi=160 archivo.dot -o archivo.png`. El diagrama físico refleja entidades Room; no modifica el modelo conceptual fuente del UML ni agrega tablas.
+El cierre documental 1.2.0 no cambió el modelo persistente ni el UML, por lo que no alteró ninguna de las 18 figuras existentes.

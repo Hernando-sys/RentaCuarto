@@ -41,6 +41,7 @@ private val FormasRenta = Shapes(
     extraLarge = RoundedCornerShape(24.dp)
 )
 
+/** Aplica la paleta, tipografía y estilos Material 3 compartidos a todo el contenido de la aplicación. */
 @Composable
 fun RentaCuartoTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = ColoresRenta, typography = Typography,

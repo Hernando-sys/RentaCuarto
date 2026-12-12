@@ -1,6 +1,6 @@
-# 15 · Paquete de consolidación v1.1.0 — entrega y validación
+# 15 · Paquete de consolidación v1.1.0 — registro histórico de entrega y validación
 
-**Corte:** 11/12/2026. **Artefacto:** proyecto fuente corregido a partir de `RentaCuarto_v1.1.0_corregido.zip`. **Estado:** cambios de código y documentación preparados; compilación y QA Android no acreditadas. La configuración declara `versionName=1.1.0` y `versionCode=4`; no se generó ni validó un APK Release.
+**Corte:** 11/12/2026. **Artefacto histórico:** consolidación 1.1.0 documentada a partir del archivo entonces denominado `RentaCuarto_v1.1.0_corregido.zip`. Este documento no describe por sí solo la copia de `main` recibida después. Para el paquete fuente contrastado con GitHub y el cierre documental 1.2.0, prevalece `docs/18_AUDITORIA_CIERRE_1.2.0.md`. La configuración Android sigue en `versionName=1.1.0` y `versionCode=4`; no se generó ni validó un APK Release.
 
 ## Tecnologías y alcance preservados
 

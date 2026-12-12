@@ -5,8 +5,10 @@ import java.time.format.DateTimeParseException
 
 /** Fechas ISO AAAA-MM-DD, como indica el modelo del proyecto. */
 object FechaUtils {
+    /** Devuelve la fecha local actual en formato ISO AAAA-MM-DD. */
     fun hoy(): String = LocalDate.now().toString()
 
+    /** Valida el formato y la existencia de una fecha ISO y devuelve su representación LocalDate. */
     fun leer(fecha: String, nombreCampo: String): LocalDate {
         return try {
             val fechaLimpia = fecha.trim()

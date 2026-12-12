@@ -27,7 +27,7 @@ fun ActualizarHabitacionScreen(idHabitacion: Int, viewModel: HabitacionesViewMod
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             EncabezadoContenido("Editar habitación", "Actualiza sus datos sin cambiar su ocupación")
             if (habitacion == null) TextoSecundario("Buscando habitación...") else {
-                TarjetaRenta { TextoSecundario("Propiedad ID: ${habitacion.propiedadId}") }
+                TarjetaRenta { TextoSecundario("Habitación vinculada a una propiedad") }
                 CampoTexto("Número o nombre", codigo, { codigo = it })
                 CampoTexto("Descripción (opcional)", descripcion, { descripcion = it }, lineas = 4)
                 MensajeInformativo("La ocupación se calcula usando los contratos vigentes.")

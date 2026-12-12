@@ -21,6 +21,7 @@ import com.rentacuarto.util.DineroUtils
 import com.rentacuarto.util.FechaUtils
 import java.time.YearMonth
 
+/** Permite elegir propiedad y periodos, y presenta ocupación, resultado, deuda, estado de cuenta e historial. */
 @Composable
 fun InformesScreen(
     vm: ConsultasViewModel,
@@ -50,6 +51,15 @@ fun InformesScreen(
     val contratosPropiedad = contratos.filter { it.habitacionId in habitacionesPropiedadIds }
     val contratoId = contratoElegido.takeIf { id -> contratosPropiedad.any { it.id == id } }
         ?: contratosPropiedad.firstOrNull()?.id ?: 0
+    val contratoConsultado = contratosPropiedad.firstOrNull { it.id == contratoId }
+    val titularContrato = inquilinos.firstOrNull { it.id == contratoConsultado?.inquilinoId }?.nombres
+        ?: "Contrato seleccionado"
+    val habitacionContrato = habitaciones.firstOrNull { it.id == contratoConsultado?.habitacionId }?.codigo
+    val etiquetaContrato = buildString {
+        append(titularContrato)
+        if (!habitacionContrato.isNullOrBlank()) append(" · Habitación $habitacionContrato")
+        if (!contratoConsultado?.fechaInicio.isNullOrBlank()) append(" · Inicio ${contratoConsultado?.fechaInicio}")
+    }
     val informe by vm.informe.collectAsState()
     LaunchedEffect(propiedadId, fecha, periodo, desdePeriodo, hastaPeriodo,
         contratoId, habitacionElegida, inquilinoElegido) {
@@ -68,10 +78,10 @@ fun InformesScreen(
         CampoEconomico("Hasta (AAAA-MM)", hastaPeriodo, { hastaPeriodo = it })
         SelectorContrato(contratosPropiedad, contratoId) { contratoElegido = it }
         SelectorEconomico("Historial por habitación (opcional)",
-            listOf(0 to "Ninguna") + habitaciones.map { it.id to "Hab. ${it.codigo} #${it.id}" },
+            listOf(0 to "Ninguna") + habitaciones.map { it.id to "Habitación ${it.codigo}" },
             habitacionElegida, { habitacionElegida = it })
         SelectorEconomico("Historial por inquilino (opcional)",
-            listOf(0 to "Ninguno") + inquilinos.map { it.id to "${it.nombres} #${it.id}" },
+            listOf(0 to "Ninguno") + inquilinos.map { it.id to it.nombres },
             inquilinoElegido, { inquilinoElegido = it })
         Button(onClick = {
             vm.consultar(propiedadId, fecha, periodo, desdePeriodo, hastaPeriodo,
@@ -117,13 +127,22 @@ fun InformesScreen(
                 datos.movimientosCobro.forEach { movimiento ->
                     HorizontalDivider()
                     val detalle = when (movimiento.origen) {
-                        "EFECTIVO" -> "Cobro efectivo"
-                        "GARANTIA" -> "Aplicación interna de garantía"
-                        "DEVOLUCION" -> "Devolución del abono #${movimiento.abonoReferenciaId}"
-                        else -> movimiento.origen
+                        "EFECTIVO" -> "Pago recibido"
+                        "GARANTIA" -> "Aplicación de garantía"
+                        "DEVOLUCION" -> "Devolución de un pago anterior"
+                        else -> "Movimiento"
+                    }
+                    val medioVisible = when (movimiento.medio) {
+                        "YAPE" -> "Yape"
+                        "PLIN" -> "Plin"
+                        "EFECTIVO" -> "Efectivo"
+                        "TRANSFERENCIA" -> "Transferencia"
+                        "GARANTIA" -> "Garantía"
+                        "DEVOLUCION" -> "Devolución"
+                        else -> movimiento.medio
                     }
                     Text("${movimiento.fecha} · $detalle")
-                    Text("${soles(movimiento.montoCent)} · Medio: ${movimiento.medio}",
+                    Text("${soles(movimiento.montoCent)} · Medio: $medioVisible",
                         style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -133,11 +152,14 @@ fun InformesScreen(
                 datos.deudas.forEach { deuda ->
                     val contrato = contratos.find { it.id == deuda.contratoId }
                     val inquilino = inquilinos.find { it.id == contrato?.inquilinoId }?.nombres ?: "Inquilino"
-                    Text("$inquilino · Contrato #${deuda.contratoId}: ${soles(deuda.saldoVencidoCent)}")
+                    val habitacion = habitaciones.find { it.id == contrato?.habitacionId }?.codigo
+                    val referencia = if (habitacion.isNullOrBlank()) inquilino
+                        else "$inquilino · Habitación $habitacion"
+                    Text("$referencia · Deuda: ${soles(deuda.saldoVencidoCent)}")
                 }
             }
             TarjetaRenta {
-                Text("Estado de cuenta · contrato #$contratoId", style = MaterialTheme.typography.titleMedium)
+                Text("Estado de cuenta · $etiquetaContrato", style = MaterialTheme.typography.titleMedium)
                 if (datos.movimientos.isEmpty()) Text("Sin movimientos. Genera una renta para iniciar el historial.")
                 datos.movimientos.forEach { movimiento ->
                     HorizontalDivider()
@@ -162,7 +184,7 @@ fun InformesScreen(
             Button(onClick = {
                 val texto = buildString {
                     appendLine("RENTACUARTO - ESTADO DE CUENTA")
-                    appendLine("Contrato #$contratoId")
+                    appendLine(etiquetaContrato)
                     appendLine("Consulta realizada: $fecha")
                     datos.movimientos.forEach { movimiento ->
                         appendLine("${movimiento.fecha} | ${movimiento.concepto} | " +
@@ -172,7 +194,7 @@ fun InformesScreen(
                 }
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "Estado de cuenta RentaCuarto #$contratoId")
+                    putExtra(Intent.EXTRA_SUBJECT, "Estado de cuenta · $titularContrato · RentaCuarto")
                     putExtra(Intent.EXTRA_TEXT, texto)
                 }
                 try {
@@ -185,12 +207,18 @@ fun InformesScreen(
             }
             if (habitacionElegida > 0) TarjetaRenta {
                 Text("Historial de habitación", style = MaterialTheme.typography.titleMedium)
-                datos.historialHabitacion.forEach { contrato -> Text("Contrato #${contrato.id}, desde ${contrato.fechaInicio}") }
+                datos.historialHabitacion.forEach { contrato ->
+                    val titular = inquilinos.find { it.id == contrato.inquilinoId }?.nombres ?: "Inquilino"
+                    Text("${contrato.fechaInicio} · $titular")
+                }
                 if (datos.historialHabitacion.isEmpty()) Text("Sin contratos históricos.")
             }
             if (inquilinoElegido > 0) TarjetaRenta {
                 Text("Historial de inquilino", style = MaterialTheme.typography.titleMedium)
-                datos.historialInquilino.forEach { contrato -> Text("Contrato #${contrato.id}, desde ${contrato.fechaInicio}") }
+                datos.historialInquilino.forEach { contrato ->
+                    val codigo = habitaciones.find { it.id == contrato.habitacionId }?.codigo ?: "sin dato"
+                    Text("${contrato.fechaInicio} · Habitación $codigo")
+                }
                 if (datos.historialInquilino.isEmpty()) Text("Sin contratos históricos.")
             }
             Text("Nota: los cargos se consultan con su estado actual; el modelo no almacena versiones históricas de cada edición.",

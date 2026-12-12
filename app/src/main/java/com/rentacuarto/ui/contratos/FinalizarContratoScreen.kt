@@ -27,7 +27,7 @@ fun FinalizarContratoScreen(idContrato: Int, viewModel: ContratosViewModel,
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             EncabezadoContenido("Cerrar contrato", "El historial se conserva después de finalizar")
             TarjetaRenta {
-                TituloSeccion("Contrato #$idContrato")
+                TituloSeccion("Contrato iniciado el ${contrato?.fechaInicio ?: "..."}")
                 TextoSecundario("Inicio: ${contrato?.fechaInicio ?: "..."}")
                 TextoSecundario("Fin pactado: ${contrato?.fechaFinPactada ?: "Sin fecha"}")
             }
